@@ -1,0 +1,4 @@
+# Downloaded material belongs to its authors and is large: keep it out of git.
+videos/
+code/
+transcripts/

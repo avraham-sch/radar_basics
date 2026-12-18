@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar trade-off tree</title>
+<!-- Computer Modern math (KaTeX) and Fira Code: the fonts in Marshall Bruner's videos -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap">
+<style>
+  /* colours from his props/style.py and Manim's defaults */
+  :root {
+    --bg: #183340; --panel: #1c3b49; --line: #ffffff;
+    --blue: #58C4DD; --red: #FC6255; --green: #83C167; --orange: #FF862F;
+    --yellow: #F4E409; --grey: #a9b8bf;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: #fff; overflow: hidden;
+    font: 14px "Fira Code", Consolas, monospace;
+    display: grid; grid-template: auto 1fr / 1fr auto;
+  }
+  button { font: inherit; color: inherit; }
+  .cm { font-family: KaTeX_Main, "Times New Roman", serif; }
+
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 10px 18px 6px; }
+  h1 { margin: 0; font: 400 28px KaTeX_Main, "Times New Roman", serif; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 12px; }
+  .row > b { font-weight: 400; color: var(--grey); }
+  .legend span { border: 1.5px solid var(--c); border-radius: 999px; padding: 1px 9px; }
+  .legend .sign { border: 0; padding: 0 2px; }
+  .basics button { background: none; border: 1.5px solid var(--yellow); border-radius: 6px; padding: 2px 9px; cursor: pointer; font-size: 12px; }
+  .basics button:hover, .basics button.sel { background: #F4E40926; }
+  .hint { color: var(--grey); font-size: 12px; flex-basis: 100%; }
+
+  #view { grid-area: 2 / 1; position: relative; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1600px; height: 960px; transform-origin: 0 0; }
+  #edges { position: absolute; left: 0; top: 0; overflow: visible; }
+
+  /* connectors */
+  .link { transition: opacity .25s; }
+  .link .edge { fill: none; stroke: var(--line); stroke-opacity: .5; stroke-width: 1.6; transition: stroke-opacity .2s, stroke-width .2s; }
+  .link.drawn .edge { marker-end: url(#arrow); }
+  .link.soft.drawn .edge { stroke-dasharray: 5 5; }
+  .link .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+  .link .badge { transition: opacity .4s; }
+  .link:not(.drawn) .badge { opacity: 0; }
+  .link .badge circle { fill: var(--bg); stroke: var(--line); stroke-opacity: .55; stroke-width: 1.2; }
+  .link .badge text { fill: #fff; font: 16px KaTeX_Main, serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .link .badge { cursor: pointer; }
+  .link.hl .edge { stroke-opacity: 1; stroke-width: 2.4; }
+
+  /* bubbles */
+  .node {
+    --c: #ffffffb0;
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    padding: 7px 15px; border: 2px solid var(--c); border-radius: 999px;
+    background: var(--bg); cursor: pointer;
+    transition: opacity .25s, box-shadow .2s, background .2s;
+    animation: pop .5s ease-out backwards;
+  }
+  .node .sym { font-size: 17px; line-height: 1; }
+  .node.knob { --c: var(--blue); }
+  .node.proc { --c: var(--orange); }
+  .node.world { --c: var(--red); }
+  .node.out { --c: var(--green); }
+  .node:hover, .node:focus-visible { box-shadow: 0 0 14px var(--c); outline: none; }
+  .node.sel { --c: var(--yellow); box-shadow: 0 0 16px var(--yellow); }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
+
+  #stage.focus .node:not(.hl) { opacity: .3; }
+  #stage.focus .link:not(.hl) { opacity: .12; }
+
+  /* "turn a knob" mode */
+  #stage.turning .node:not(.on) { opacity: .25; }
+  #stage.turning .link:not(.on) { opacity: .07; }
+  .link.on .edge { stroke: var(--yellow); stroke-opacity: 1; stroke-width: 2.2; stroke-dasharray: 7 6; animation: flow .7s linear infinite; }
+  .link.on.drawn .edge { marker-end: url(#arrowOn); }
+  @keyframes flow { to { stroke-dashoffset: -13; } }
+  .node.better  { --c: var(--green);  background: #2c5a3e; }
+  .node.worse   { --c: var(--red);    background: #5b2f37; }
+  .node.depends { --c: var(--yellow); background: #4a5230; }
+  .node .eff {
+    position: absolute; top: -12px; right: -8px; min-width: 24px; height: 24px; padding: 0 4px;
+    border-radius: 12px; background: var(--bg); border: 1.5px solid var(--c);
+    display: grid; place-items: center; font-size: 12px;
+  }
+
+  /* side panel */
+  aside { grid-area: 2 / 2; width: 450px; background: var(--panel); border-left: 1px solid #ffffff2a; overflow-y: auto; padding: 12px 20px 28px; display: none; position: relative; }
+  body.open aside { display: block; }
+  #close { position: absolute; right: 12px; top: 8px; background: none; border: 0; font-size: 24px; cursor: pointer; color: var(--grey); }
+  #close:hover { color: #fff; }
+  .kind { color: var(--grey); font-size: 12px; }
+  aside h2 { font: 400 25px KaTeX_Main, serif; margin: 2px 30px 6px 0; }
+  aside h2 .katex { font-size: 1em; }
+  aside h3 { font: 400 18px KaTeX_Main, serif; margin: 18px 0 6px; color: var(--grey); }
+  aside p { line-height: 1.5; margin: 6px 0; }
+  .goodness { display: inline-block; font-size: 12px; border: 1px solid var(--green); color: var(--green); border-radius: 999px; padding: 0 8px; }
+  .formula { margin: 10px 0; overflow-x: auto; overflow-y: hidden; }
+  .catch { border: 2px solid var(--yellow); border-radius: 10px; padding: 8px 12px; margin: 12px 0; line-height: 1.5; }
+  .catch b { color: var(--yellow); font-weight: 400; display: block; font-family: KaTeX_Main, serif; font-size: 17px; }
+  .turn { display: flex; gap: 8px; margin: 12px 0 4px; }
+  .turn button { flex: 1; background: none; border: 2px solid var(--blue); border-radius: 999px; padding: 6px; cursor: pointer; }
+  .turn button:hover { background: #58C4DD22; }
+  .turn button.active { border-color: var(--yellow); background: #F4E40922; }
+  ul.conn { list-style: none; padding: 0; margin: 0; }
+  ul.conn li { margin: 3px 0; }
+  ul.conn button { background: none; border: 0; padding: 3px 0; cursor: pointer; text-align: left; line-height: 1.45; }
+  ul.conn button:hover .nm { text-decoration: underline; }
+  .sg { display: inline-block; width: 20px; font: 17px KaTeX_Main, serif; }
+  .why { color: var(--grey); font-size: 12.5px; display: block; padding-left: 20px; }
+  table.trade { border-collapse: collapse; width: 100%; margin: 6px 0; }
+  table.trade td { padding: 4px 6px; border-bottom: 1px solid #ffffff1a; }
+  table.trade td:first-child { font: 20px KaTeX_Main, serif; width: 26px; text-align: center; }
+  table.trade .better td:first-child, table.trade .better .v { color: var(--green); }
+  table.trade .worse td:first-child, table.trade .worse .v { color: var(--red); }
+  table.trade .depends td:first-child, table.trade .depends .v { color: var(--yellow); }
+  table.trade .v { text-align: right; white-space: nowrap; }
+  .small { font-size: 12px; color: var(--grey); line-height: 1.45; }
+  .ghost { background: none; border: 1.5px solid var(--grey); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+
+  #watch video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: block; }
+  #now { font-size: 12px; color: var(--grey); margin: 4px 0 8px; min-height: 1em; }
+  ol#clips { list-style: none; padding: 0; margin: 0; }
+  ol#clips button { width: 100%; text-align: left; background: none; border: 1.5px solid #ffffff30; border-radius: 8px; padding: 6px 10px; margin: 4px 0; cursor: pointer; line-height: 1.4; }
+  ol#clips button:hover { border-color: #fff; }
+  ol#clips button.playing { border-color: var(--yellow); }
+  .tm { color: var(--yellow); margin-right: 6px; }
+  .src { float: right; font-size: 11px; border-radius: 999px; padding: 0 7px; margin-left: 6px; border: 1px solid var(--blue); color: var(--blue); }
+  .src.other { border-color: var(--grey); color: var(--grey); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Radar trade-off tree</h1>
+  <div class="row legend">
+    <span style="--c:var(--blue)">a knob you choose</span>
+    <span style="--c:var(--orange)">a processing choice</span>
+    <span style="--c:var(--red)">the target</span>
+    <span style="--c:#ffffffb0">in between</span>
+    <span style="--c:var(--green)">what you get</span>
+    <span class="sign"><span class="cm">+</span> more gives more · <span class="cm">−</span> more gives less</span>
+  </div>
+  <div class="row basics" id="basics"><b>Basics:</b></div>
+  <div class="hint">Point at a bubble to see what it touches. Click it to learn what it is and watch the clips. On a knob, press "turn it up" to see what gets better and what gets worse.</div>
+</header>
+
+<main id="view">
+  <div id="stage">
+    <svg id="edges" width="1600" height="960">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker>
+        <marker id="arrowOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#F4E409"/></marker>
+      </defs>
+    </svg>
+  </div>
+</main>
+
+<aside id="panel">
+  <button id="close" title="Close (Esc)">×</button>
+  <div id="info"></div>
+  <section id="watch">
+    <h3>Watch</h3>
+    <video id="player" controls preload="metadata"></video>
+    <div id="now"></div>
+    <ol id="clips"></ol>
+    <p class="small">Clips play from your downloaded copies, for personal study.</p>
+  </section>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="tree-data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const tex = (s, display = false) => window.katex
+  ? katex.renderToString(s, { throwOnError: false, displayMode: display })
+  : `<code>${s}</code>`;
+const rich = s => s.replace(/\$([^$]+)\$/g, (_, m) => tex(m));
+const sec = t => t.split(':').reduce((a, b) => a * 60 + +b, 0);
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+const KIND = { knob: 'a knob you choose', proc: 'a processing choice', world: 'the target (not your choice)', mid: 'in between', out: 'what you get' };
+const symName = n => (n.sym ? tex(n.sym) + ' ' : '') + n.name;
+
+const stage = $('#stage'), svg = $('#edges'), view = $('#view');
+const outL = {}, inL = {};
+NODES.forEach(n => { outL[n.id] = []; inL[n.id] = []; });
+LINKS.forEach(l => { outL[l.from].push(l); inL[l.to].push(l); });
+
+// ---------- bubbles ----------
+const el = {};
+for (const n of NODES) {
+  const b = document.createElement('button');
+  b.className = 'node ' + n.kind;
+  b.style.left = n.x + 'px'; b.style.top = n.y + 'px';
+  b.style.animationDelay = (n.x / 1600 * 0.8).toFixed(2) + 's';
+  b.setAttribute('aria-label', n.name);
+  b.innerHTML = (n.sym ? `<span class="sym">${tex(n.sym)}</span>` : '') + `<span class="name">${n.name}</span>`;
+  b.onmouseenter = () => turn || hover(n.id);
+  b.onmouseleave = () => turn || hover(null);
+  b.onclick = e => { e.stopPropagation(); openNode(n.id); };
+  stage.appendChild(b);
+  el[n.id] = b;
+}
+
+// ---------- connectors ----------
+const NS = 'http://www.w3.org/2000/svg';
+LINKS.forEach((l, i) => {
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'link' + (l.soft ? ' soft' : ''));
+  g.innerHTML = `<path class="hit"/><path class="edge"/>
+    <g class="badge"><circle r="9"/><text>${l.sign > 0 ? '+' : '−'}</text></g>`;
+  g.onmouseenter = () => turn || hover(null, l);
+  g.onmouseleave = () => turn || hover(null);
+  g.onclick = e => { e.stopPropagation(); openLink(l); };
+  svg.appendChild(g);
+  l.g = g;
+});
+
+function geometry() {
+  for (const l of LINKS) {
+    const A = byId[l.from], B = byId[l.to];
+    const x1 = A.x + el[l.from].offsetWidth / 2, y1 = A.y;
+    const x2 = B.x - el[l.to].offsetWidth / 2 - 3, y2 = B.y;
+    const dx = Math.max(30, (x2 - x1) / 2);
+    const d = `M${x1} ${y1}C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`;
+    l.g.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
+    l.g.querySelector('.badge').setAttribute('transform', `translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})`);
+  }
+}
+
+// draw the connectors in, left to right, like Manim's Create()
+function drawIn() {
+  for (const l of LINKS) {
+    const p = l.g.querySelector('.edge'), L = p.getTotalLength();
+    p.style.strokeDasharray = L;
+    p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }],
+      { duration: 900, delay: 500 + byId[l.from].x / 1600 * 900, easing: 'ease-in-out', fill: 'backwards' })
+      .finished.then(() => { p.style.strokeDasharray = ''; l.g.classList.add('drawn'); });
+  }
+}
+geometry();
+document.fonts.ready.then(() => { geometry(); drawIn(); });
+document.fonts.addEventListener('loadingdone', geometry);
+
+// fit the 1600 x 960 canvas into the window
+new ResizeObserver(() => {
+  const w = view.clientWidth, h = view.clientHeight, s = Math.min(w / 1600, h / 960);
+  stage.style.transform = `translate(${(w - 1600 * s) / 2}px, ${(h - 960 * s) / 2}px) scale(${s})`;
+}).observe(view);
+
+// ---------- highlighting ----------
+let selected = null, turn = null;
+function hover(id, link) {
+  document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  if (turn) return stage.classList.remove('focus');
+  if (link) { link.g.classList.add('hl'); el[link.from].classList.add('hl'); el[link.to].classList.add('hl'); }
+  id = id || (link ? null : selected);
+  if (id) {
+    el[id].classList.add('hl');
+    for (const l of [...outL[id], ...inL[id]]) { l.g.classList.add('hl'); el[l.from].classList.add('hl'); el[l.to].classList.add('hl'); }
+  }
+  stage.classList.toggle('focus', !!(id || link));
+}
+function select(id) {
+  document.querySelectorAll('.node.sel').forEach(e => e.classList.remove('sel'));
+  selected = id;
+  if (id) el[id].classList.add('sel');
+  hover(null);
+}
+
+// ---------- "turn a knob": follow every path and multiply the signs ----------
+const topo = [], indeg = Object.fromEntries(NODES.map(n => [n.id, inL[n.id].length]));
+const queue = NODES.filter(n => !indeg[n.id]).map(n => n.id);
+while (queue.length) { const id = queue.shift(); topo.push(id); for (const l of outL[id]) if (!--indeg[l.to]) queue.push(l.to); }
+
+function effects(start, dir) {
+  const eff = { [start]: dir };            // +1 goes up, -1 goes down, 0 it depends (paths disagree)
+  for (const id of topo) if (id in eff) for (const l of outL[id]) {
+    if (l.soft) continue;
+    const s = eff[id] * l.sign;
+    eff[l.to] = (l.to in eff && eff[l.to] !== s) ? 0 : s;
+  }
+  return eff;
+}
+const verdict = (n, v) => v === 0 ? 'depends' : v * n.good > 0 ? 'better' : 'worse';
+
+function setTurn(id, dir) {
+  NODES.forEach(n => { el[n.id].classList.remove('on', 'better', 'worse', 'depends'); el[n.id].querySelector('.eff')?.remove(); });
+  LINKS.forEach(l => l.g.classList.remove('on'));
+  stage.classList.remove('turning');
+  turn = null;
+  if (!id) return;
+  const eff = effects(id, dir);
+  turn = { id, dir, eff };
+  stage.classList.add('turning');
+  stage.classList.remove('focus');
+  for (const [nid, v] of Object.entries(eff)) {
+    const e = el[nid], n = byId[nid];
+    e.classList.add('on');
+    if (nid === id) continue;
+    if (n.kind === 'out') e.classList.add(verdict(n, v));
+    e.insertAdjacentHTML('beforeend', `<span class="eff">${v > 0 ? '▲' : v < 0 ? '▼' : '?'}</span>`);
+  }
+  LINKS.forEach(l => l.g.classList.toggle('on', l.from in eff && !l.soft));
+}
+
+function tradeTable() {
+  if (!turn) return '';
+  const rows = { better: [], worse: [], depends: [] };
+  for (const [nid, v] of Object.entries(turn.eff)) {
+    const n = byId[nid];
+    if (n.kind === 'out' && nid !== turn.id) rows[verdict(n, v)].push([n, v]);
+  }
+  const mark = { better: '+', worse: '−', depends: '?' };
+  const word = { better: 'better', worse: 'worse', depends: 'it depends' };
+  const tr = k => rows[k].map(([n, v]) =>
+    `<tr class="${k}"><td>${mark[k]}</td><td>${symName(n)}</td><td class="v">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${word[k]}</td></tr>`).join('');
+  const notes = outL[turn.id].filter(l => l.soft).map(l => `<p class="small">Not counted: ${rich(l.why)}</p>`).join('');
+  return `<h3>Turning it ${turn.dir > 0 ? 'up ▲' : 'down ▼'}</h3>
+    <table class="trade">${tr('better')}${tr('worse')}${tr('depends')}</table>${notes}
+    <p class="small">"It depends" means one path makes it better and another makes it worse; the real answer depends on the numbers.</p>
+    <button class="ghost" id="clearTurn">Clear (Esc)</button>`;
+}
+
+// ---------- side panel ----------
+const info = $('#info'), player = $('#player'), clipList = $('#clips'), now = $('#now');
+const connList = (links, other) => `<ul class="conn">${links.map(l =>
+  `<li><button data-link="${LINKS.indexOf(l)}"><span class="sg">${l.sign > 0 ? '+' : '−'}</span><span class="nm">${symName(byId[l[other]])}</span>
+   <span class="why">${rich(l.why)}</span></button></li>`).join('')}</ul>`;
+
+function openNode(id) {
+  const n = byId[id], canTurn = n.kind === 'knob' || n.kind === 'proc';
+  if (!turn || turn.id !== id) setTurn(null);
+  select(id);
+  info.innerHTML = `<div class="kind">${KIND[n.kind]}</div>
+    <h2>${symName(n)}</h2>
+    ${n.good ? `<span class="goodness">${n.good > 0 ? 'bigger is better' : 'smaller is better'}</span>` : ''}
+    <p>${rich(n.what)}</p>
+    ${n.formula ? `<div class="formula">${tex(n.formula, true)}</div>` : ''}
+    ${n.catch ? `<div class="catch"><b>The catch</b>${rich(n.catch)}</div>` : ''}
+    ${canTurn ? `<div class="turn">
+        <button data-dir="1" class="${turn && turn.dir > 0 ? 'active' : ''}">▲ turn it up</button>
+        <button data-dir="-1" class="${turn && turn.dir < 0 ? 'active' : ''}">▼ turn it down</button></div>` : ''}
+    ${tradeTable()}
+    ${outL[id].length ? `<h3>What it changes</h3>${connList(outL[id], 'to')}` : ''}
+    ${inL[id].length ? `<h3>What changes it</h3>${connList(inL[id], 'from')}` : ''}`;
+  showClips(n.clips);
+}
+
+function openLink(l) {
+  setTurn(null); select(null);
+  hover(null, l);
+  const A = byId[l.from], B = byId[l.to];
+  info.innerHTML = `<div class="kind">a connection${l.soft ? ' (cancelled by processing)' : ''}</div>
+    <h2>${symName(A)} → ${symName(B)}</h2>
+    <p>More <b>${A.name.toLowerCase()}</b> gives <b>${l.sign > 0 ? 'more' : 'less'} ${B.name.toLowerCase()}</b>.</p>
+    <p>${rich(l.why)}</p>
+    <ul class="conn">
+      <li><button data-node="${A.id}"><span class="sg">←</span><span class="nm">${symName(A)}</span></button></li>
+      <li><button data-node="${B.id}"><span class="sg">→</span><span class="nm">${symName(B)}</span></button></li></ul>`;
+  showClips(l.clips);
+  document.body.classList.add('open');
+}
+
+function openBasic(i) {
+  setTurn(null); select(null);
+  document.querySelectorAll('.basics button').forEach((b, j) => b.classList.toggle('sel', j === i));
+  const b = BASICS[i];
+  info.innerHTML = `<div class="kind">a basic idea</div><h2>${tex(b.sym)} ${b.name}</h2>
+    <p class="small">Most bubbles lean on this one.</p>`;
+  showClips(b.clips);
+}
+
+function showClips(clips) {
+  document.body.classList.add('open');
+  player.pause();
+  // Marshall Bruner's clips first, other channels after
+  const list = [...clips].sort((a, b) => (VIDEOS[a[0]].channel !== 'Marshall Bruner') - (VIDEOS[b[0]].channel !== 'Marshall Bruner'));
+  $('#watch').style.display = list.length ? '' : 'none';
+  clipList.innerHTML = list.map((c, i) => {
+    const v = VIDEOS[c[0]], mine = v.channel === 'Marshall Bruner';
+    return `<li><button data-clip="${i}" title="${v.title}">
+      <span class="src ${mine ? '' : 'other'}">${mine ? 'Marshall Bruner' : v.channel + ' · other channel'}</span>
+      <span class="tm">${c[1]}${c[2] ? '–' + c[2] : '+'}</span>${rich(c[3])}</button></li>`;
+  }).join('');
+  clipList.onclick = e => { const b = e.target.closest('[data-clip]'); if (b) load(list[+b.dataset.clip], b, true); };
+  if (list.length) load(list[0], clipList.querySelector('button'), false);
+}
+
+// jump to the clip's start and stop at its end (press play again to keep watching)
+let clipEnd = null;
+function load(c, btn, play) {
+  const v = VIDEOS[c[0]], src = v.file.split('/').map(encodeURIComponent).join('/');
+  const go = () => { player.currentTime = sec(c[1]); clipEnd = c[2] && sec(c[2]); if (play) player.play(); };
+  if (player.dataset.file !== src) {
+    player.dataset.file = src;
+    player.src = src;
+    player.addEventListener('loadedmetadata', go, { once: true });
+  } else go();
+  clipList.querySelectorAll('.playing').forEach(b => b.classList.remove('playing'));
+  btn.classList.add('playing');
+  now.textContent = `${v.title} (${v.channel})`;
+}
+player.ontimeupdate = () => { if (clipEnd && player.currentTime >= clipEnd) { player.pause(); clipEnd = null; } };
+
+info.onclick = e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.dir) { const id = selected; setTurn(id, +t.dataset.dir); openNode(id); }
+  else if (t.id === 'clearTurn') { const id = turn.id; setTurn(null); openNode(id); }
+  else if (t.dataset.link) openLink(LINKS[+t.dataset.link]);
+  else if (t.dataset.node) openNode(t.dataset.node);
+};
+
+function closeAll() {
+  setTurn(null); select(null); player.pause();
+  document.querySelectorAll('.basics button').forEach(b => b.classList.remove('sel'));
+  document.body.classList.remove('open');
+}
+$('#close').onclick = closeAll;
+view.onclick = closeAll;
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (turn) { const id = turn.id; setTurn(null); openNode(id); } else closeAll();
+});
+
+BASICS.forEach((b, i) => {
+  const btn = document.createElement('button');
+  btn.textContent = b.name;
+  btn.onclick = () => openBasic(i);
+  $('#basics').appendChild(btn);
+});
+</script>
+</body>
+</html>
