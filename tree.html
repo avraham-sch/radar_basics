@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"> <!-- keeps the website out of search engines -->
 <title>Radar trade-off tree</title>
 <!-- Computer Modern math (KaTeX) and Fira Code: the fonts in Marshall Bruner's videos -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap">
+<link rel="stylesheet" href="lib/katex.css">
+<link rel="stylesheet" href="lib/fira-code.css">
 <style>
   /* colours from his props/style.py and Manim's defaults */
   :root {
@@ -94,12 +95,12 @@
   }
 
   /* side panel */
-  aside { grid-area: 2 / 2; width: 450px; background: var(--panel); border-left: 1px solid #ffffff2a; overflow-y: auto; padding: 12px 20px 28px; display: none; position: relative; }
+  aside { grid-area: 2 / 2; width: 450px; background: var(--panel); border-inline-start: 1px solid #ffffff2a; overflow-y: auto; padding: 12px 20px 28px; display: none; position: relative; }
   body.open aside { display: block; }
-  #close { position: absolute; right: 12px; top: 8px; background: none; border: 0; font-size: 24px; cursor: pointer; color: var(--grey); }
+  #close { position: absolute; inset-inline-end: 12px; top: 8px; background: none; border: 0; font-size: 24px; cursor: pointer; color: var(--grey); }
   #close:hover { color: #fff; }
   .kind { color: var(--grey); font-size: 12px; }
-  aside h2 { font: 400 25px KaTeX_Main, serif; margin: 2px 30px 6px 0; }
+  aside h2 { font: 400 25px KaTeX_Main, serif; margin: 2px 0 6px; padding-inline-end: 30px; }
   aside h2 .katex { font-size: 1em; }
   aside h3 { font: 400 18px KaTeX_Main, serif; margin: 18px 0 6px; color: var(--grey); }
   aside p { line-height: 1.5; margin: 6px 0; }
@@ -113,27 +114,40 @@
   .turn button.active { border-color: var(--yellow); background: #F4E40922; }
   ul.conn { list-style: none; padding: 0; margin: 0; }
   ul.conn li { margin: 3px 0; }
-  ul.conn button { background: none; border: 0; padding: 3px 0; cursor: pointer; text-align: left; line-height: 1.45; }
+  ul.conn button { background: none; border: 0; padding: 3px 0; cursor: pointer; text-align: start; line-height: 1.45; }
   ul.conn button:hover .nm { text-decoration: underline; }
   .sg { display: inline-block; width: 20px; font: 17px KaTeX_Main, serif; }
-  .sg.better, .sg.worse, .sg.depends { width: 24px; margin: 0 5px 0 -9px; font: 600 22px/24px "Fira Code", Consolas, monospace; text-align: center; border-radius: 50%; background: var(--c); color: var(--bg); }
+  .sg.better, .sg.worse, .sg.depends { width: 24px; margin: 0; margin-inline: -9px 5px; font: 600 22px/24px "Fira Code", Consolas, monospace; text-align: center; border-radius: 50%; background: var(--c); color: var(--bg); }
   .say { color: var(--c); }
-  .why { color: var(--grey); font-size: 12.5px; display: block; padding-left: 20px; }
+  .why { color: var(--grey); font-size: 12.5px; display: block; padding-inline-start: 20px; }
   table.trade { border-collapse: collapse; width: 100%; margin: 6px 0; }
   table.trade td { padding: 4px 6px; border-bottom: 1px solid #ffffff1a; }
-  table.trade .v { color: var(--c); text-align: right; white-space: nowrap; }
+  table.trade .v { color: var(--c); text-align: end; white-space: nowrap; }
   .small { font-size: 12px; color: var(--grey); line-height: 1.45; }
   .ghost { background: none; border: 1.5px solid var(--grey); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
 
-  #watch video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: block; }
+  #screen > * { width: 100%; aspect-ratio: 16 / 9; background: #000; border: 0; border-radius: 6px; display: block; }
+  #now a { color: inherit; }
+  #screen > #novideo { display: none; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--grey); }
+  #screen.novideo > #novideo { display: grid; } #screen.novideo > video { display: none; }
   #now { font-size: 12px; color: var(--grey); margin: 4px 0 8px; min-height: 1em; }
   ol#clips { list-style: none; padding: 0; margin: 0; }
-  ol#clips button { width: 100%; text-align: left; background: none; border: 1.5px solid #ffffff30; border-radius: 8px; padding: 6px 10px; margin: 4px 0; cursor: pointer; line-height: 1.4; }
+  ol#clips button { width: 100%; text-align: start; background: none; border: 1.5px solid #ffffff30; border-radius: 8px; padding: 6px 10px; margin: 4px 0; cursor: pointer; line-height: 1.4; }
   ol#clips button:hover { border-color: #fff; }
   ol#clips button.playing { border-color: var(--yellow); }
-  .tm { color: var(--yellow); margin-right: 6px; }
-  .src { float: right; font-size: 11px; border-radius: 999px; padding: 0 7px; margin-left: 6px; border: 1px solid var(--blue); color: var(--blue); }
+  .tm { color: var(--yellow); margin-inline-end: 6px; }
+  .src { float: inline-end; font-size: 11px; border-radius: 999px; padding: 0 7px; margin-inline-start: 6px; border: 1px solid var(--blue); color: var(--blue); }
   .src.other { border-color: var(--grey); color: var(--grey); }
+  /* phones: swipe around the tree at a readable size; the side panel covers the screen */
+  @media (max-width: 800px) {
+    body { grid-template-columns: minmax(0, 1fr); }
+    .legend, .basics { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+    .legend > *, .basics > * { flex: none; }
+    #view { overflow: auto; direction: ltr; }   /* ltr: in Hebrew the tree could not be swiped sideways */
+    #stage { transform: scale(.8) !important; }
+    body.open aside { position: fixed; inset: 0; width: auto; z-index: 5; }
+    #close { position: fixed; background: var(--panel); border-radius: 50%; width: 40px; height: 40px; z-index: 6; }
+  }
 </style>
 </head>
 <body>
@@ -171,16 +185,18 @@
   <div id="info"></div>
   <section id="watch">
     <h3>Watch</h3>
-    <video id="player" controls preload="metadata"></video>
+    <div id="screen"><video id="player" controls preload="metadata"></video>
+      <p id="novideo">This copy comes without the videos. With internet, the line below opens this clip on YouTube.</p></div>
     <div id="now"></div>
     <ol id="clips"></ol>
-    <p class="small">Clips play from your downloaded copies, for personal study.</p>
+    <p class="small">The clips belong to the people who made them. The line under the picture opens the whole video on YouTube.</p>
   </section>
 </aside>
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="lib/katex.min.js"></script>
 <script src="tree-data.js"></script>
 <script src="physics-data.js"></script> <!-- tree.html?physics: same page, other bubbles -->
+<script src="he.js"></script> <!-- Hebrew and the language button -->
 <script>
 const $ = s => document.querySelector(s);
 const tex = (s, display = false) => window.katex
@@ -189,8 +205,8 @@ const tex = (s, display = false) => window.katex
 const rich = s => s.replace(/\$([^$]+)\$/g, (_, m) => tex(m));
 const sec = t => t.split(':').reduce((a, b) => a * 60 + +b, 0);
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
-const KIND = { knob: 'a knob you choose', proc: 'a processing choice', world: 'the target (not your choice)', mid: 'in between', out: 'what you get',
-  nature: 'nature (you cannot change it, only use it)', part: 'electronics (a part inside the radar)' };
+const KIND = { knob: _`a knob you choose`, proc: _`a processing choice`, world: _`the target (not your choice)`, mid: _`in between`, out: _`what you get`,
+  nature: _`nature (you cannot change it, only use it)`, part: _`electronics (a part inside the radar)` };
 const symName = n => (n.sym ? tex(n.sym) + ' ' : '') + n.name;
 
 const stage = $('#stage'), svg = $('#edges'), view = $('#view');
@@ -332,20 +348,20 @@ function tradeTable() {
     const n = byId[nid];
     if (n.kind === 'out' && nid !== turn.id) rows[verdict(n, v)].push([n, v]);
   }
-  const word = { better: 'better', worse: 'worse', depends: 'it depends' };
+  const word = { better: _`better`, worse: _`worse`, depends: _`it depends` };
   const tr = k => rows[k].map(([n, v]) =>
     `<tr class="${k}"><td>${symName(n)}</td><td class="v">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${word[k]}</td></tr>`).join('');
-  const notes = outL[turn.id].filter(l => l.soft).map(l => `<p class="small">Not counted: ${rich(l.why)}</p>`).join('');
-  return `<h3>Turning it ${turn.dir > 0 ? 'up ▲' : 'down ▼'}</h3>
+  const notes = outL[turn.id].filter(l => l.soft).map(l => `<p class="small">${_`Not counted:`} ${rich(l.why)}</p>`).join('');
+  return `<h3>${turn.dir > 0 ? _`Turning it up ▲` : _`Turning it down ▼`}</h3>
     <table class="trade">${tr('better')}${tr('worse')}${tr('depends')}</table>${notes}
-    <p class="small">"It depends" means one path makes it better and another makes it worse; the real answer depends on the numbers.</p>
-    <button class="ghost" id="clearTurn">Clear (Esc)</button>`;
+    <p class="small">${_`"It depends" means one path makes it better and another makes it worse; the real answer depends on the numbers.`}</p>
+    <button class="ghost" id="clearTurn">${_`Clear (Esc)`}</button>`;
 }
 
 // ---------- side panel ----------
 const info = $('#info'), player = $('#player'), clipList = $('#clips'), now = $('#now');
 const connList = (links, other) => `<ul class="conn">${links.map(l =>
-  `<li><button data-link="${LINKS.indexOf(l)}"><span class="sg ${linkVerdict(l)}">${l.sign ? (l.sign > 0 ? '+' : '−') : other === 'to' ? '→' : '←'}</span><span class="nm">${symName(byId[l[other]])}</span>
+  `<li><button data-link="${LINKS.indexOf(l)}"><span class="sg ${linkVerdict(l)}">${l.sign ? (l.sign > 0 ? '+' : '−') : other === 'to' ? _`→` : _`←`}</span><span class="nm">${symName(byId[l[other]])}</span>
    <span class="why">${rich(l.why)}</span></button></li>`).join('')}</ul>`;
 
 function openNode(id) {
@@ -355,16 +371,16 @@ function openNode(id) {
   select(id);
   info.innerHTML = `<div class="kind">${KIND[n.kind]}</div>
     <h2>${symName(n)}</h2>
-    ${n.good ? `<span class="goodness">${n.good > 0 ? 'bigger is better' : 'smaller is better'}</span>` : ''}
+    ${n.good ? `<span class="goodness">${n.good > 0 ? _`bigger is better` : _`smaller is better`}</span>` : ''}
     <p>${rich(n.what)}</p>
     ${n.formula ? `<div class="formula">${tex(n.formula, true)}</div>` : ''}
-    ${n.catch ? `<div class="catch"><b>The catch</b>${rich(n.catch)}</div>` : ''}
+    ${n.catch ? `<div class="catch"><b>${_`The catch`}</b>${rich(n.catch)}</div>` : ''}
     ${canTurn ? `<div class="turn">
-        <button data-dir="1" class="${turn && turn.dir > 0 ? 'active' : ''}">▲ turn it up</button>
-        <button data-dir="-1" class="${turn && turn.dir < 0 ? 'active' : ''}">▼ turn it down</button></div>` : ''}
+        <button data-dir="1" class="${turn && turn.dir > 0 ? 'active' : ''}">${_`▲ turn it up`}</button>
+        <button data-dir="-1" class="${turn && turn.dir < 0 ? 'active' : ''}">${_`▼ turn it down`}</button></div>` : ''}
     ${tradeTable()}
-    ${outL[id].length ? `<h3>What it changes</h3>${connList(outL[id], 'to')}` : ''}
-    ${inL[id].length ? `<h3>What changes it</h3>${connList(inL[id], 'from')}` : ''}`;
+    ${outL[id].length ? `<h3>${_`What it changes`}</h3>${connList(outL[id], 'to')}` : ''}
+    ${inL[id].length ? `<h3>${_`What changes it`}</h3>${connList(inL[id], 'from')}` : ''}`;
   showClips(n.clips);
 }
 
@@ -372,14 +388,14 @@ function openLink(l) {
   setTurn(null); select(null);
   hover(null, l);
   const A = byId[l.from], B = byId[l.to];
-  info.innerHTML = `<div class="kind">a connection${l.soft ? ' (cancelled by processing)' : ''}</div>
-    <h2>${symName(A)} → ${symName(B)}</h2>
-    ${l.sign ? `<p>More <b>${A.name.toLowerCase()}</b> gives <b>${l.sign > 0 ? 'more' : 'less'} ${B.name.toLowerCase()}</b>.
-      ${l.soft ? '' : `That's <b class="say ${linkVerdict(l)}">${linkVerdict(l) === 'better' ? 'good' : 'bad'}</b>.`}</p>` : ''}
+  info.innerHTML = `<div class="kind">${_`a connection`} ${l.soft ? _`(cancelled by processing)` : ''}</div>
+    <h2>${symName(A)} ${_`→`} ${symName(B)}</h2>
+    ${l.sign ? `<p>${_`More <b>${A.name.toLowerCase()}</b> gives <b>${l.sign > 0 ? _`more` : _`less`} ${B.name.toLowerCase()}</b>.`}
+      ${l.soft ? '' : _`That's <b class="say ${linkVerdict(l)}">${linkVerdict(l) === 'better' ? _`good` : _`bad`}</b>.`}</p>` : ''}
     <p>${rich(l.why)}</p>
     <ul class="conn">
-      <li><button data-node="${A.id}"><span class="sg">←</span><span class="nm">${symName(A)}</span></button></li>
-      <li><button data-node="${B.id}"><span class="sg">→</span><span class="nm">${symName(B)}</span></button></li></ul>`;
+      <li><button data-node="${A.id}"><span class="sg">${_`←`}</span><span class="nm">${symName(A)}</span></button></li>
+      <li><button data-node="${B.id}"><span class="sg">${_`→`}</span><span class="nm">${symName(B)}</span></button></li></ul>`;
   showClips(l.clips);
   document.body.classList.add('open');
 }
@@ -388,25 +404,33 @@ function openBasic(i) {
   setTurn(null); select(null);
   document.querySelectorAll('.basics button').forEach((b, j) => b.classList.toggle('sel', j === i));
   const b = BASICS[i];
-  info.innerHTML = `<div class="kind">a basic idea</div><h2>${tex(b.sym)} ${b.name}</h2>
-    <p class="small">Most bubbles lean on this one.</p>`;
+  info.innerHTML = `<div class="kind">${_`a basic idea`}</div><h2>${tex(b.sym)} ${b.name}</h2>
+    <p class="small">${_`Most bubbles lean on this one.`}</p>`;
   showClips(b.clips);
 }
 
 function showClips(clips) {
   document.body.classList.add('open');
-  player.pause();
+  stopVideo();
   // Marshall Bruner's clips first, other channels after
   const list = [...clips].sort((a, b) => (VIDEOS[a[0]].channel !== 'Marshall Bruner') - (VIDEOS[b[0]].channel !== 'Marshall Bruner'));
   $('#watch').style.display = list.length ? '' : 'none';
   clipList.innerHTML = list.map((c, i) => {
     const v = VIDEOS[c[0]], mine = v.channel === 'Marshall Bruner';
     return `<li><button data-clip="${i}" title="${v.title}">
-      <span class="src ${mine ? '' : 'other'}">${mine ? 'Marshall Bruner' : v.channel + ' · other channel'}</span>
+      <span class="src ${mine ? '' : 'other'}">${mine ? 'Marshall Bruner' : v.channel + ' · ' + _`other channel`}</span>
       <span class="tm">${c[1]}${c[2] ? '–' + c[2] : '+'}</span>${rich(c[3])}</button></li>`;
   }).join('');
   clipList.onclick = e => { const b = e.target.closest('[data-clip]'); if (b) load(list[+b.dataset.clip], b, true); };
   if (list.length) load(list[0], clipList.querySelector('button'), false);
+}
+
+// Opened by double-click, the page plays the downloaded videos. On a website it plays them from YouTube.
+const LOCAL = location.protocol === 'file:';
+function stopVideo() { player.pause(); if (!LOCAL) $('#screen').textContent = ''; }
+function youtube(c, title, play) {   // a new iframe each time, so the browser's Back button is not filled with clips
+  $('#screen').innerHTML = `<iframe title="${title}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${c[0]}?rel=0&start=${sec(c[1])}${c[2] ? '&end=' + sec(c[2]) : ''}${play ? '&autoplay=1' : ''}"></iframe>`;
 }
 
 // jump to the clip's start and stop at its end (press play again to keep watching)
@@ -414,15 +438,18 @@ let clipEnd = null;
 function load(c, btn, play) {
   const v = VIDEOS[c[0]], src = v.file.split('/').map(encodeURIComponent).join('/');
   const go = () => { player.currentTime = sec(c[1]); clipEnd = c[2] && sec(c[2]); if (play) player.play(); };
-  if (player.dataset.file !== src) {
+  if (!LOCAL) youtube(c, v.title, play);
+  else if (player.dataset.file !== src) {
+    $('#screen').classList.remove('novideo');
     player.dataset.file = src;
     player.src = src;
     player.addEventListener('loadedmetadata', go, { once: true });
   } else go();
   clipList.querySelectorAll('.playing').forEach(b => b.classList.remove('playing'));
   btn.classList.add('playing');
-  now.textContent = `${v.title} (${v.channel})`;
+  now.innerHTML = `<a href="https://youtu.be/${c[0]}?t=${sec(c[1])}" target="_blank" rel="noopener">${v.title} (${v.channel})</a>`;
 }
+player.onerror = () => $('#screen').classList.add('novideo');   // a copy without the videos folder
 player.ontimeupdate = () => { if (clipEnd && player.currentTime >= clipEnd) { player.pause(); clipEnd = null; } };
 
 info.onclick = e => {
@@ -435,7 +462,7 @@ info.onclick = e => {
 };
 
 function closeAll() {
-  setTurn(null); select(null); player.pause();
+  setTurn(null); select(null); stopVideo();
   document.querySelectorAll('.basics button').forEach(b => b.classList.remove('sel'));
   document.body.classList.remove('open');
 }
@@ -455,6 +482,7 @@ BASICS.forEach((b, i) => {
 // tree.html#freq opens the frequency bubble (the playground links here)
 const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (NODES.some(n => n.id === id)) openNode(id); };
 addEventListener('hashchange', fromHash);
+function keep() { location.hash = selected || ''; }   // he.js calls this before it switches the language
 fromHash();
 </script>
 </body>

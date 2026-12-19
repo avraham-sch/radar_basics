@@ -2,3 +2,10 @@
 videos/
 code/
 transcripts/
+
+# The no-internet versions that make_offline.py builds
+share/
+
+# Local editor/agent config
+.claude/
+

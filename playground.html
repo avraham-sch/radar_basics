@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"> <!-- keeps the website out of search engines -->
 <title>Radar playground</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap">
+<link rel="stylesheet" href="lib/katex.css">
+<link rel="stylesheet" href="lib/fira-code.css">
 <style>
   :root {
     --bg: #183340; --panel: #1c3b49; --blue: #58C4DD; --red: #FC6255; --green: #83C167;
@@ -27,10 +28,10 @@
   .pill.on { border-color: var(--yellow); background: #F4E40922; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .row > b { font-weight: 400; color: var(--grey); }
-  #tabs { margin-left: 10px; }
+  #tabs { margin-inline-start: 10px; }
 
   /* knobs */
-  #knobs { overflow-y: auto; padding: 4px 16px 24px; border-right: 1px solid #ffffff1f; }
+  #knobs { overflow-y: auto; padding: 4px 16px 24px; border-inline-end: 1px solid #ffffff1f; }
   #knobs h2 { font: 400 19px KaTeX_Main, serif; margin: 14px 0 4px; color: var(--c); }
   .knob { margin: 7px 0; }
   .knob.off { opacity: .35; }
@@ -46,7 +47,7 @@
   /* the topic's question and suggestions */
   #out { overflow-y: auto; padding: 14px 18px 24px; }
   #intro h2 { margin: 0 0 6px; font: 400 25px KaTeX_Main, serif; }
-  #try { margin: 6px 0 10px; padding-left: 22px; line-height: 1.6; }
+  #try { margin: 6px 0 10px; padding-inline-start: 22px; line-height: 1.6; }
   #try li::marker { color: var(--yellow); }
   #treelinks a, #try a { text-decoration: none; color: var(--yellow); }
   #treelinks a:hover, #try a:hover { text-decoration: underline; }
@@ -70,6 +71,15 @@
   svg { width: 100%; display: block; }
   svg text { fill: #fff; font: 11px "Fira Code", monospace; }
   svg .lab { font: 13px KaTeX_Main, serif; }
+  /* phones: one column, sliders first, results under them */
+  @media (max-width: 800px) {
+    html, body { height: auto; }
+    body { display: block; overflow: auto; }
+    #tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0; padding-bottom: 4px; max-width: 100%; }
+    #tabs > * { flex: none; }
+    #knobs { border-inline-end: 0; border-bottom: 1px solid #ffffff1f; padding-bottom: 12px; }
+    figure { flex-basis: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -111,15 +121,16 @@
   <p class="note">Written from textbook formulas, following the ideas in Marshall Bruner's videos ("Distance or speed?" follows 3Blue1Brown's video on the uncertainty principle). The numbers are rough: the antenna is a square array of N × N elements, there are no losses besides air and rain, and the detection chance uses North's approximation for a steady target.</p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="lib/katex.min.js"></script>
 <script src="tree-data.js"></script>
+<script src="he.js"></script> <!-- Hebrew and the language button -->
 <script>
 const $ = s => document.querySelector(s);
 const tex = s => window.katex ? katex.renderToString(s, { throwOnError: false }) : s;
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 const c = 299792458, kB = 1.380649e-23, T0 = 290, PI = Math.PI;
 const log10 = Math.log10, db = x => 10 * log10(x);
-const t1 = s => s.two ? 'target 1' : 'the target';
+const t1 = s => s.two ? _`target 1` : _`the target`;
 
 // ---------- starting points ----------
 const PRESETS = {
@@ -175,10 +186,10 @@ function si(v, unit, digits = 3) {
   return v.toExponential(1) + ' ' + unit;
 }
 function every(sec) {
-  if (sec < 1) return `${+(1 / sec).toPrecision(2)} per second`;
-  if (sec > 3e13) return 'practically never';
-  for (const [f, u] of [[31557600, 'years'], [86400, 'days'], [3600, 'hours'], [60, 'minutes'], [1, 'seconds']])
-    if (sec >= f) return `one every ${+(sec / f).toPrecision(2)} ${u}`;
+  if (sec < 1) return _`${+(1 / sec).toPrecision(2)} per second`;
+  if (sec > 3e13) return _`practically never`;
+  for (const [f, u] of [[31557600, _`years`], [86400, _`days`], [3600, _`hours`], [60, _`minutes`], [1, _`seconds`]])
+    if (sec >= f) return _`one every ${+(sec / f).toPrecision(2)} ${u}`;
 }
 
 // ---------- the physics ----------
@@ -323,19 +334,19 @@ function twoPlanes(id, x0, x1, at, width, echo, xl, unit) {
   const crest = f => xs.map(x => { let m = 0; for (let k = 0; k < sub; k++) m = Math.max(m, f(x + ((k + 0.5) / sub - 0.5) * dx)); return m; });
   const sum = crest(x => echo(x - at[0]) + echo(x - at[1])), k = 1 / Math.max(...sum), col = ['#58C4DD', '#FC6255'];
   plot($('#p-' + id), {
-    x0, x1, y0: 0, y1: 1.3, xf: v => si(v, unit), xl, yl: 'echo',
+    x0, x1, y0: 0, y1: 1.3, xf: v => si(v, unit), xl, yl: _`echo`,
     series: [{ xs, ys: sum.map(y => y * k), color: '#FF862F', w: 4 },
              ...at.map((a, i) => ({ xs, ys: crest(x => echo(x - a)).map(y => y * k), color: col[i] }))],
-    marks: at.map((a, i) => [a, k, col[i], 'plane ' + (i + 1)]),
+    marks: at.map((a, i) => [a, k, col[i], _`plane ${i + 1}`]),
   });
 }
 // along distance: a plain pulse after the matched filter is a triangle, c·tau/2 to each side
 function drawDist(s, o) {
-  twoPlanes('dist', 0, 150e3, [s.R1, o.R2], o.dR, r => Math.max(0, 1 - Math.abs(r) / o.dR), 'distance', 'm');
-  $('#st-dist').textContent = `Blurred by ${si(o.dR, 'm')}. ` + (o.dR < s.gap
-    ? 'Two separate echoes: you know where each plane is.'
-    : 'One blob: you cannot say where the planes are.') +
-    (s.R1 < o.Rblind ? ' (A real radar would still be sending when they come back, and not hear them.)' : '');
+  twoPlanes('dist', 0, 150e3, [s.R1, o.R2], o.dR, r => Math.max(0, 1 - Math.abs(r) / o.dR), _`distance`, 'm');
+  $('#st-dist').textContent = _`Blurred by ${si(o.dR, 'm')}.` + ' ' + (o.dR < s.gap
+    ? _`Two separate echoes: you know where each plane is.`
+    : _`One blob: you cannot say where the planes are.`) +
+    (s.R1 < o.Rblind ? ' ' + _`(A real radar would still be sending when they come back, and not hear them.)` : '');
 }
 // along speed: the spectrum of M pulses, each tau long, sent every PRI
 function drawSpd(s, o) {
@@ -343,13 +354,13 @@ function drawSpd(s, o) {
     const f = 2 * v / o.lam, x = PI * f * s.tau, a = PI * f * o.PRI, d = Math.sin(a);
     return ((x ? Math.sin(x) / x : 1) * (Math.abs(d) < 1e-9 ? 1 : Math.sin(s.M * a) / (s.M * d))) ** 2;
   };
-  twoPlanes('spd', -300, 300, [s.v1, s.v2], o.dv, echo, 'speed (towards the radar is +)', 'm/s');
+  twoPlanes('spd', -300, 300, [s.v1, s.v2], o.dv, echo, _`speed (towards the radar is +)`, 'm/s');
   const apart = Math.abs(s.M > 1 ? o.appV(s.v1 - s.v2) : s.v1 - s.v2) > o.dv;
-  $('#st-spd').innerHTML = `Blurred by ${si(o.dv, 'm/s')}. ` + (
-    o.dv > 600 ? 'That is wider than this whole picture: it says nothing about the speeds.'
-    : !apart ? 'Too much: you cannot say how fast the planes fly.'
-    : s.M > 1 ? `Sharp lines. <span class="warn">But each speed repeats every ${si(2 * o.vmax, 'm/s')}, and the radar cannot tell which copy is real (the dots).</span>`
-    : 'Two separate peaks: you know how fast each plane flies.');
+  $('#st-spd').innerHTML = _`Blurred by ${si(o.dv, 'm/s')}.` + ' ' + (
+    o.dv > 600 ? _`That is wider than this whole picture: it says nothing about the speeds.`
+    : !apart ? _`Too much: you cannot say how fast the planes fly.`
+    : s.M > 1 ? _`Sharp lines. <span class="warn">But each speed repeats every ${si(2 * o.vmax, 'm/s')}, and the radar cannot tell which copy is real (the dots).</span>`
+    : _`Two separate peaks: you know how fast each plane flies.`);
 }
 
 // where things are: a number line from 0 to a bit past the farthest thing
@@ -360,18 +371,18 @@ function drawLine(s, o) {
   h += `<rect x="${X(0)}" y="${y - 14}" width="${Math.max(2, X(o.Rblind) - X(0))}" height="28" fill="#FC625599"/>`;
   h += `<line x1="${X(0)}" x2="${X(far)}" y1="${y}" y2="${y}" stroke="#fff" stroke-width="1.5"/>`;
   for (const t of ticks(0, far, 8)) h += `<line x1="${X(t)}" x2="${X(t)}" y1="${y}" y2="${y + 6}" stroke="#fff"/><text x="${X(t)}" y="${y + 20}" text-anchor="middle">${si(t, 'm')}</text>`;
-  h += `<line x1="${X(o.Rua)}" x2="${X(o.Rua)}" y1="${y - 26}" y2="${y + 8}" stroke="#F4E409" stroke-width="2"/><text x="${X(o.Rua)}" y="${y - 30}" text-anchor="middle" style="fill:#F4E409">unambiguous range</text>`;
-  h += `<text x="${X(Math.min(o.Rmax, far)) - 4}" y="${y + 36}" text-anchor="end" style="fill:#83C167">${o.Rmax > far ? `can detect ${t1(s)} out to ${si(o.Rmax, 'm')} →` : 'detection range'}</text>`;
-  if (o.Rblind > 0) h += `<text x="${X(0)}" y="${y - 18}" style="fill:#FC6255">blind</text>`;
-  const tgts = s.two ? [[s.R1, '1'], [o.R2, '2']] : [[s.R1, 'target']];
+  h += `<line x1="${X(o.Rua)}" x2="${X(o.Rua)}" y1="${y - 26}" y2="${y + 8}" stroke="#F4E409" stroke-width="2"/><text x="${X(o.Rua)}" y="${y - 30}" text-anchor="middle" style="fill:#F4E409">${_`unambiguous range`}</text>`;
+  h += `<text x="${X(Math.min(o.Rmax, far)) - 4}" y="${y + 36}" text-anchor="end" style="fill:#83C167">${o.Rmax > far ? _`can detect ${t1(s)} out to ${si(o.Rmax, 'm')} →` : _`detection range`}</text>`;
+  if (o.Rblind > 0) h += `<text x="${X(0)}" y="${y - 18}" style="fill:#FC6255">${_`blind`}</text>`;
+  const tgts = s.two ? [[s.R1, '1'], [o.R2, '2']] : [[s.R1, _`target`]];
   tgts.forEach(([r, n], i) => {
     h += `<circle cx="${X(r)}" cy="${y}" r="6" fill="#FC6255"/><text x="${X(r)}" y="${y - (i ? 30 : 14)}" text-anchor="middle" style="fill:#FC6255">${n}</text>`;
-    if (o.app(r) !== r) h += `<circle cx="${X(o.app(r))}" cy="${y}" r="6" fill="none" stroke="#FC6255" stroke-width="2" stroke-dasharray="3 2"/><text x="${X(o.app(r))}" y="${y - 14}" text-anchor="middle" style="fill:#FC6255">${n}?</text>`;
+    if (o.app(r) !== r) h += `<circle cx="${X(o.app(r))}" cy="${y}" r="6" fill="none" stroke="#FC6255" stroke-width="2" stroke-dasharray="3 2"/><text x="${X(o.app(r))}" y="${y - 14}" text-anchor="middle" style="fill:#FC6255">${_`${n}?`}</text>`;
   });
   svg.innerHTML = h;
   const ghost = tgts.some(([r]) => o.app(r) !== r);
-  $('#st-line').innerHTML = `Green: how far ${t1(s)} can be detected (90% chance). Red: blind zone. Yellow: past this line, echoes get mixed up.` +
-    (ghost ? ` <span class="warn">${s.two ? 'A target is' : 'The target is'} beyond the unambiguous range, so it shows up at the wrong distance (hollow circle).</span>` : '');
+  $('#st-line').innerHTML = _`Green: how far ${t1(s)} can be detected (90% chance). Red: blind zone. Yellow: past this line, echoes get mixed up.` +
+    (ghost ? ` <span class="warn">${s.two ? _`A target is beyond the unambiguous range, so it shows up at the wrong distance (hollow circle).` : _`The target is beyond the unambiguous range, so it shows up at the wrong distance (hollow circle).`}</span>` : '');
 }
 
 // echo along range: matched-filter output = zero-Doppler cut of the ambiguity function
@@ -404,45 +415,46 @@ function drawRange(s, o) {
   const ys = xs.map(x => { const [re, im] = clean(x), [nr, ni] = noise(x); return db((re + nr) ** 2 + (im + ni) ** 2 + 1e-9); });
   const top = Math.max(s.thr + 10, ...ys) + 4;
   plot($('#p-range'), {
-    x0, x1, y0: -10, y1: top, nx: 4, xf: v => si(v, 'm', 4), xl: 'range', yl: 'dB above noise',
+    x0, x1, y0: -10, y1: top, nx: 4, xf: v => si(v, 'm', 4), xl: _`range`, yl: _`dB above noise`,
     shade: o.Rblind > x0 ? [[x0, o.Rblind, '#FC625540']] : [],
-    hlines: [[s.thr, '#F4E409', 'threshold']],
+    hlines: [[s.thr, '#F4E409', _`threshold`]],
     series: [{ xs, ys, color: '#FF862F' }],
   });
   // what can be seen? judged on the noise-free signal
   const pw = x => { const [re, im] = clean(x); return re * re + im * im; };
   const ok = [o.snrT1 > o.T, o.snrT2 > o.T];
   let msg;
-  if (s.R1 < o.Rblind) msg = `${s.two ? 'Target 1 is' : 'The target is'} inside the blind zone: the radar is still transmitting when its echo comes back.`;
-  else if (!s.two) msg = ok[0] ? 'The echo sticks out above the yellow line: the target is detected.' : 'The echo stays under the yellow line: the target is missed.';
+  if (s.R1 < o.Rblind) msg = s.two ? _`Target 1 is inside the blind zone: the radar is still transmitting when its echo comes back.`
+    : _`The target is inside the blind zone: the radar is still transmitting when its echo comes back.`;
+  else if (!s.two) msg = ok[0] ? _`The echo sticks out above the yellow line: the target is detected.` : _`The echo stays under the yellow line: the target is missed.`;
   else {
     let dip = Infinity;
     for (let i = 1; i < 200; i++) dip = Math.min(dip, pw(lo + (hi - lo) * i / 200));
     const resolved = hi - lo > 0 && dip < 0.5 * Math.min(pw(tg[0].R), pw(tg[1].R));
-    if (!ok[0] && !ok[1]) msg = 'Both echoes stay under the yellow line: neither target is detected.';
-    else if (!resolved) msg = `One blob: the targets are closer than the range resolution (${si(o.dR, 'm')}), so their echoes merge into one.`;
-    else if (ok[0] && ok[1]) msg = 'Two separate peaks above the line: both targets are detected and told apart.';
-    else msg = `Only target ${ok[0] ? 1 : 2} sticks out above the line; target ${ok[0] ? 2 : 1} is too weak` +
-      (o.lfm && ok[0] ? ' (look for it in the sidelobes of target 1).' : '.');
+    if (!ok[0] && !ok[1]) msg = _`Both echoes stay under the yellow line: neither target is detected.`;
+    else if (!resolved) msg = _`One blob: the targets are closer than the range resolution (${si(o.dR, 'm')}), so their echoes merge into one.`;
+    else if (ok[0] && ok[1]) msg = _`Two separate peaks above the line: both targets are detected and told apart.`;
+    else msg = _`Only target ${ok[0] ? 1 : 2} sticks out above the line; target ${ok[0] ? 2 : 1} is too weak.` +
+      (o.lfm && ok[0] ? ' ' + _`Look for it in the sidelobes of target 1.` : '');
   }
   if (xs.some((x, i) => ys[i] > s.thr && tg.every(t => Math.abs(x - t.R) > 1.5 * o.dR)))
-    msg += ' Something else also pokes above the line (noise, or a side lobe of an echo): each such spike is a false alarm.';
+    msg += ' ' + _`Something else also pokes above the line (noise, or a side lobe of an echo): each such spike is a false alarm.`;
   $('#st-range').textContent = msg;
 }
 
 function drawAntenna(s, o) {
   const A = o.ant;
   plot($('#p-ant'), {
-    x0: -90, x1: 90, y0: -50, y1: 3, xf: v => v + '°', xl: 'angle', yl: 'dB',
+    x0: -90, x1: 90, y0: -50, y1: 3, xf: v => v + '°', xl: _`angle`, yl: 'dB',
     shade: [[A.edgeA, A.edgeB, '#58C4DD30']],
     series: [{ xs: A.th, ys: A.pdb, color: '#58C4DD' }],
-    marks: [[s.steer, 0, '#FC6255', s.two ? '1' : 'target'], ...(s.two ? [[o.th2, db(af(s, o.w, o.th2) + 1e-9), '#FC6255', '2']] : [])],
+    marks: [[s.steer, 0, '#FC6255', s.two ? '1' : _`target`], ...(s.two ? [[o.th2, db(af(s, o.w, o.th2) + 1e-9), '#FC6255', '2']] : [])],
   });
   const grating = A.other > -3;
-  $('#st-ant').innerHTML = `Beamwidth ${+A.bw3.toPrecision(2)}°, about ${si(o.cross, 'm')} wide at ${t1(s)}. ` +
-    (!s.two ? '' : s.dth < A.bw3 ? 'Target 2 is inside the beam: by angle the two cannot be told apart. ' : 'Target 2 is outside the beam: they can be told apart by angle. ') +
-    (grating ? '<span class="warn">Grating lobe! A full-strength copy of the beam points elsewhere.</span>'
-             : `Strongest sidelobe: ${A.other.toFixed(1)} dB.`);
+  $('#st-ant').innerHTML = _`Beamwidth ${+A.bw3.toPrecision(2)}°, about ${si(o.cross, 'm')} wide at ${t1(s)}.` + ' ' +
+    (!s.two ? '' : s.dth < A.bw3 ? _`Target 2 is inside the beam: by angle the two cannot be told apart.` : _`Target 2 is outside the beam: they can be told apart by angle.`) + ' ' +
+    (grating ? `<span class="warn">${_`Grating lobe! A full-strength copy of the beam points elsewhere.`}</span>`
+             : _`Strongest sidelobe: ${A.other.toFixed(1)} dB.`);
 }
 
 function drawDoppler(s, o) {
@@ -460,39 +472,44 @@ function drawDoppler(s, o) {
     vs.push(v); ys.push(db((re * re + im * im) / M + 1e-9));
   }
   plot($('#p-dop'), {
-    x0: -o.vmax, x1: o.vmax, y0: -10, y1: Math.max(s.thr + 10, ...ys) + 4, xf: v => si(v, 'm/s'), xl: 'speed (towards the radar is +)', yl: 'dB above noise',
-    hlines: [[s.thr, '#F4E409', 'threshold']],
+    x0: -o.vmax, x1: o.vmax, y0: -10, y1: Math.max(s.thr + 10, ...ys) + 4, xf: v => si(v, 'm/s'), xl: _`speed (towards the radar is +)`, yl: _`dB above noise`,
+    hlines: [[s.thr, '#F4E409', _`threshold`]],
     series: [{ xs: vs, ys, color: '#FF862F' }],
   });
-  const wrap = (s.two ? [[s.v1, 'Target 1'], [s.v2, 'Target 2']] : [[s.v1, 'The target']]).filter(([v]) => Math.abs(v) > o.vmax)
-    .map(([v, n]) => `${n} really moves at ${si(v, 'm/s')} but looks like ${si(o.appV(v), 'm/s')}: too fast, the speed wraps around.`);
+  const wrap = (s.two ? [s.v1, s.v2] : [s.v1]).map((v, i) => {
+    if (Math.abs(v) <= o.vmax) return '';
+    const is = si(v, 'm/s'), looks = si(o.appV(v), 'm/s');
+    return !s.two ? _`The target really moves at ${is} but looks like ${looks}: too fast, the speed wraps around.`
+      : i ? _`Target 2 really moves at ${is} but looks like ${looks}: too fast, the speed wraps around.`
+      : _`Target 1 really moves at ${is} but looks like ${looks}: too fast, the speed wraps around.`;
+  });
   const close = Math.abs(o.appV(s.v1) - o.appV(s.v2)) < o.dv;
-  $('#st-dop').innerHTML = `Speed resolution ${si(o.dv, 'm/s')}; speeds between ±${si(o.vmax, 'm/s')} are measured without confusion. ` +
-    (!s.two ? '' : close ? 'The two speeds are closer than the resolution: one peak. ' : 'Two different speeds: two peaks. ') +
+  $('#st-dop').innerHTML = _`Speed resolution ${si(o.dv, 'm/s')}; speeds between ±${si(o.vmax, 'm/s')} are measured without confusion.` + ' ' +
+    (!s.two ? '' : close ? _`The two speeds are closer than the resolution: one peak.` : _`Two different speeds: two peaks.`) + ' ' +
     wrap.map(t => `<span class="warn">${t}</span>`).join(' ');
 }
 
 // ---------- results ----------
 const OUT = [
   ['maxr', o => o.Rmax, v => si(v, 'm')],
-  ['miss', o => o.miss1, v => (100 * v < 0.1 ? '< 0.1' : +(100 * v).toPrecision(2)) + '%' + (S.two ? ' (target 1)' : '')],
+  ['miss', o => o.miss1, v => (100 * v < 0.1 ? '< 0.1' : +(100 * v).toPrecision(2)) + '%' + (S.two ? ' ' + _`(target 1)` : '')],
   ['fa', o => o.faRate, v => every(1 / v)],
   ['dr', o => o.dR, v => si(v, 'm')],
-  ['dang', o => o.cross, v => si(v, 'm') + ' at ' + t1(S)],
+  ['dang', o => o.cross, v => _`${si(v, 'm')} at ${t1(S)}`],
   ['dv', o => o.dv, v => si(v, 'm/s')],
   ['runamb', o => o.Rua, v => si(v, 'm')],
   ['vmax', o => o.vmax, v => '±' + si(v, 'm/s')],
-  ['blind', o => o.Rblind, v => v ? si(v, 'm') : 'none'],
+  ['blind', o => o.Rblind, v => v ? si(v, 'm') : _`none`],
   ['ttime', o => o.Tcpi, v => si(v, 's')],
 ];
 const MIDS = {
-  lam: o => `wavelength ${si(o.lam, 'm')}`,
-  D: o => `antenna ${si(o.D, 'm')} wide (${S.N}×${S.N} elements)`,
-  G: o => `antenna gain ${db(o.G).toFixed(1)} dB`,
-  snr: o => `signal-to-noise of ${t1(S)}: ${o.snrT1 ? db(o.snrT1).toFixed(1) + ' dB' : 'blind'}`,
-  Pavg: o => `average power ${si(o.Pavg, 'W')}`,
-  loss: o => `air & rain loss at ${t1(S)}: ${(2 * o.loss * S.R1 / 1e3).toFixed(1)} dB`,
-  prod: o => { const p = o.dR * o.dv; return `distance blur × speed blur = ${p >= 1e6 ? +(p / 1e6).toPrecision(3) + ' million' : Math.round(p).toLocaleString('en')}`; },
+  lam: o => _`wavelength ${si(o.lam, 'm')}`,
+  D: o => _`antenna ${si(o.D, 'm')} wide (${S.N}×${S.N} elements)`,
+  G: o => _`antenna gain ${db(o.G).toFixed(1)} dB`,
+  snr: o => _`signal-to-noise of ${t1(S)}: ${o.snrT1 ? db(o.snrT1).toFixed(1) + ' dB' : _`blind`}`,
+  Pavg: o => _`average power ${si(o.Pavg, 'W')}`,
+  loss: o => _`air & rain loss at ${t1(S)}: ${(2 * o.loss * S.R1 / 1e3).toFixed(1)} dB`,
+  prod: o => { const p = o.dR * o.dv; return _`distance blur × speed blur = ${p >= 1e6 ? _`${+(p / 1e6).toPrecision(3)} million` : Math.round(p).toLocaleString('en')}`; },
 };
 
 // ---------- topics: one trade-off each ----------
@@ -580,7 +597,8 @@ function render() {
     const changed = b === 0 ? v !== 0 : Math.abs(v / b - 1) > 0.005;
     const better = changed && (v > b) === (byId[id].good > 0);
     card.className = 'card' + (changed ? better ? ' better' : ' worse' : '');
-    card.querySelector('.d').textContent = changed ? `${v > b ? '▲' : '▼'} ${better ? 'better' : 'worse'} than baseline` : '';
+    card.querySelector('.d').textContent = !changed ? ''
+      : better ? _`${v > b ? '▲' : '▼'} better than baseline` : _`${v > b ? '▲' : '▼'} worse than baseline`;
   }
   $('#mids').innerHTML = topic.mids.map(k => `<span>${MIDS[k](o)}</span>`).join('');
   for (const [p, draw] of [['dist', drawDist], ['spd', drawSpd], ['line', drawLine], ['range', drawRange], ['ant', drawAntenna], ['dop', drawDoppler]]) {
@@ -594,9 +612,9 @@ function render() {
   $('#k-B')?.classList.toggle('off', pulsed && S.comp === 'off');
   const note = $('#wave-note');
   if (note) note.innerHTML = pulsed
-    ? (S.M > 1 && S.tau >= 1 / S.prf ? '<span class="warn">The pulse is longer than the time between pulses: impossible. Shorten the pulse or lower the pulse rate.</span> ' : '') +
-      (S.comp === 'off' ? 'Without compression the bandwidth is set by the pulse: B ≈ 1/τ.' : `Compression ratio Bτ = ${+(Math.max(S.B, 1 / S.tau) * S.tau).toPrecision(3)}.`)
-    : 'An FMCW radar sends and listens at the same time, so it has no blind zone. Each chirp lasts T_c.';
+    ? (S.M > 1 && S.tau >= 1 / S.prf ? `<span class="warn">${_`The pulse is longer than the time between pulses: impossible. Shorten the pulse or lower the pulse rate.`}</span> ` : '') +
+      (S.comp === 'off' ? _`Without compression the bandwidth is set by the pulse: B ≈ 1/τ.` : _`Compression ratio Bτ = ${+(Math.max(S.B, 1 / S.tau) * S.tau).toPrecision(3)}.`)
+    : _`An FMCW radar sends and listens at the same time, so it has no blind zone. Each chirp lasts T_c.`;
 }
 function setBase() { const o = compute(S); base = Object.fromEntries(OUT.map(([id, get]) => [id, get(o)])); render(); }
 
@@ -612,11 +630,11 @@ function buildKnobs() {
   for (const [g, [title, col]] of Object.entries(GROUPS)) {
     const ks = mine.filter(K => K.g === g);
     if (!ks.length) continue;
-    html += `<div style="--c:${col}"><h2>${title}</h2>`;
+    html += `<div style="--c:${col}"><h2>${_(title)}</h2>`;
     for (const K of ks) {
-      const name = S.two ? K.name : K.name.replace('Target 1 ', 'Target ');
-      html += `<div class="knob" id="k-${K.k}"><div class="kl"><a href="tree.html#${K.node}" target="_blank" title="Open in the trade-off tree">${tex(K.sym)} ${name}</a><output></output></div>` +
-        (K.options ? `<select>${K.options.map(v => `<option>${v}</option>`).join('')}</select>` : `<input type="range" min="0" max="1000">`) + `</div>`;
+      const name = _(S.two ? K.name : K.name.replace('Target 1 ', 'Target '));
+      html += `<div class="knob" id="k-${K.k}"><div class="kl"><a href="tree.html#${K.node}" target="_blank" title="${_`Open in the trade-off tree`}">${tex(K.sym)} ${name}</a><output></output></div>` +
+        (K.options ? `<select>${K.options.map(v => `<option value="${v}">${_(v)}</option>`).join('')}</select>` : `<input type="range" min="0" max="1000">`) + `</div>`;
     }
     if (g === 'wave') html += `<p class="note" id="wave-note"></p>`;
     html += '</div>';
@@ -644,9 +662,9 @@ function openTopic(id, preset) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.topic === topic.id));
   document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === preset));
   $('#allctl').style.display = topic.id === 'all' ? '' : 'none';
-  $('#q').textContent = topic.q;
-  $('#try').innerHTML = topic.tries.map(t => `<li>${t}</li>`).join('');
-  $('#treelinks').innerHTML = topic.tree.length ? 'In the tree: ' + topic.tree.map(n =>
+  $('#q').textContent = _(topic.q);
+  $('#try').innerHTML = topic.tries.map(t => `<li>${_(t)}</li>`).join('');
+  $('#treelinks').innerHTML = topic.tree.length ? _`In the tree:` + ' ' + topic.tree.map(n =>
     `<a href="tree.html#${n}" target="_blank">${tex(byId[n].sym)} ${byId[n].name}</a>`).join(' · ') : '';
   $('#cards').innerHTML = topic.cards.map(id => `<div class="card" id="c-${id}"><div class="t">${tex(byId[id].sym)} ${byId[id].name}</div><div class="v"></div><div class="d"></div></div>`).join('');
   setMode(S.mode);
@@ -654,7 +672,7 @@ function openTopic(id, preset) {
   setBase();
 }
 
-$('#tabs').innerHTML = TOPICS.map(t => `<button class="pill" data-topic="${t.id}">${t.tab}</button>`).join('');
+$('#tabs').innerHTML = TOPICS.map(t => `<button class="pill" data-topic="${t.id}">${_(t.tab)}</button>`).join('');
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.topic; });
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => openTopic('all', b.dataset.preset));
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); render(); });
@@ -662,6 +680,15 @@ $('#setBase').onclick = setBase;
 $('#restart').onclick = () => openTopic(topic.id);
 addEventListener('hashchange', () => openTopic(location.hash.slice(1)));
 openTopic(location.hash.slice(1));
+// switching the language reloads the page: he.js calls keep() first, and the sliders come back where they were
+function keep() { sessionStorage.keep = JSON.stringify({ S, base, preset: $('[data-preset].on')?.dataset.preset }); }
+if (sessionStorage.keep) {
+  const k = JSON.parse(sessionStorage.keep);
+  sessionStorage.removeItem('keep');
+  openTopic(topic.id, k.preset);
+  ({ S, base } = k);
+  setMode(S.mode); buildKnobs(); render();
+}
 </script>
 </body>
 </html>
