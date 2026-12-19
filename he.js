@@ -25,8 +25,8 @@ const HE = {
   "Basics:": "יסודות:",
   "Point at a bubble to see what it touches. Click it to learn what it is and watch the clips. On a knob, press \"turn it up\" to see what gets better and what gets worse.":
     "הצביעו על בועה כדי לראות על מה היא משפיעה. לחצו עליה כדי ללמוד מה היא ולצפות בקטעים. בכפתור, לחצו על \"להגדיל\" כדי לראות מה משתפר ומה נפגע.",
-  "The whole tree is shown. Pinch, or use + and −, to zoom. Tap a bubble to learn about it.":
-    "כל העץ מוצג. צבטו, או השתמשו ב־+ וב־−, כדי להגדיל ולהקטין. הקישו על בועה כדי ללמוד עליה.",
+  "The whole tree is shown. Pinch, or use + and −, to zoom. Tap a bubble or a path to highlight it. Tap it again to open it.":
+    "כל העץ מוצג. צבטו, או השתמשו ב־+ וב־−, כדי להגדיל ולהקטין. הקישו על בועה או על מסלול כדי להדגיש אותו. הקישו שוב כדי לפתוח אותו.",
   "Zoom in": "להגדיל",
   "Zoom out": "להקטין",
   "An arrow means \"this decides that\". Click a bubble on the left or right to learn what it is and watch the clips. Click one in the middle to go to it in your trade-off tree.":

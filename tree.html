@@ -170,7 +170,7 @@
   </div>
   <div class="row basics" id="basics"><b>Basics:</b></div>
   <div class="hint">Point at a bubble to see what it touches. Click it to learn what it is and watch the clips. On a knob, press "turn it up" to see what gets better and what gets worse.</div>
-  <div class="hint phone">The whole tree is shown. Pinch, or use + and −, to zoom. Tap a bubble to learn about it.</div>
+  <div class="hint phone">The whole tree is shown. Pinch, or use + and −, to zoom. Tap a bubble or a path to highlight it. Tap it again to open it.</div>
 </header>
 
 <main id="view">
@@ -230,9 +230,9 @@ for (const n of NODES) {
   b.style.animationDelay = (n.x / 1600 * 0.8).toFixed(2) + 's';
   b.setAttribute('aria-label', n.name);
   b.innerHTML = (n.sym ? `<span class="sym">${tex(n.sym)}</span>` : '') + `<span class="name">${n.name}</span>`;
-  b.onmouseenter = () => turn || hover(n.id);
-  b.onmouseleave = () => turn || hover(null);
-  b.onclick = e => { e.stopPropagation(); openNode(n.id); };
+  b.onmouseenter = () => phone.matches || turn || hover(n.id);
+  b.onmouseleave = () => phone.matches || turn || hover(null);
+  b.onclick = e => { e.stopPropagation(); tap(n.id); };
   stage.appendChild(b);
   el[n.id] = b;
 }
@@ -244,9 +244,9 @@ LINKS.forEach((l, i) => {
   g.setAttribute('class', 'link' + (l.soft ? ' soft' : ''));
   g.innerHTML = `<path class="hit"/><path class="edge"/>` +
     (l.sign ? `<g class="badge"><circle r="14"/><text>${l.sign > 0 ? '+' : '−'}</text></g>` : '');
-  g.onmouseenter = () => turn || hover(null, l);
-  g.onmouseleave = () => turn || hover(null);
-  g.onclick = e => { e.stopPropagation(); openLink(l); };
+  g.onmouseenter = () => phone.matches || turn || hover(null, l);
+  g.onmouseleave = () => phone.matches || turn || hover(null);
+  g.onclick = e => { e.stopPropagation(); tap(null, l); };
   svg.appendChild(g);
   l.g = g;
 });
@@ -337,7 +337,14 @@ view.addEventListener('pointercancel', dropFinger);
 view.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 
 // ---------- highlighting ----------
-let selected = null, turn = null;
+let selected = null, turn = null, peek = null;   // peek: on a phone, the first tap highlights; the second tap opens
+function tap(id, link) {
+  if (!phone.matches) return id ? openNode(id) : openLink(link);
+  const same = peek && (id ? peek.id === id : peek.link === link);
+  if (same) { peek = null; return id ? openNode(id) : openLink(link); }
+  peek = { id, link };
+  hover(id, link);
+}
 function hover(id, link) {
   document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
   if (turn) return stage.classList.remove('focus');
@@ -522,6 +529,7 @@ info.onclick = e => {
 };
 
 function closeAll() {
+  peek = null;
   setTurn(null); select(null); stopVideo();
   document.querySelectorAll('.basics button').forEach(b => b.classList.remove('sel'));
   document.body.classList.remove('open');
