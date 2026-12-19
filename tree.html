@@ -32,6 +32,8 @@
   .legend .sign { border: 0; padding: 0 2px; }
   .basics button { background: none; border: 1.5px solid var(--yellow); border-radius: 6px; padding: 2px 9px; cursor: pointer; font-size: 12px; }
   .basics button:hover, .basics button.sel { background: #F4E40926; }
+  .play { color: inherit; text-decoration: none; border: 1.5px solid #ffffff70; border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+  .play:hover { border-color: #fff; }
   .hint { color: var(--grey); font-size: 12px; flex-basis: 100%; }
 
   #view { grid-area: 2 / 1; position: relative; overflow: hidden; }
@@ -136,6 +138,7 @@
 <body>
 <header>
   <h1>Radar trade-off tree</h1>
+  <a class="play" href="playground.html">try it in the playground →</a>
   <div class="row legend">
     <span style="--c:var(--blue)">a knob you choose</span>
     <span style="--c:var(--orange)">a processing choice</span>
@@ -435,6 +438,10 @@ BASICS.forEach((b, i) => {
   btn.onclick = () => openBasic(i);
   $('#basics').appendChild(btn);
 });
+// tree.html#freq opens the frequency bubble (the playground links here)
+const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (NODES.some(n => n.id === id)) openNode(id); };
+addEventListener('hashchange', fromHash);
+fromHash();
 </script>
 </body>
 </html>
