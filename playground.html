@@ -79,6 +79,9 @@
     #tabs > * { flex: none; }
     #knobs { border-inline-end: 0; border-bottom: 1px solid #ffffff1f; padding-bottom: 12px; }
     figure { flex-basis: 100%; }
+    #plots { position: sticky; top: 0; z-index: 2; background: var(--bg); margin: 0; padding: 6px 12px 8px; max-height: 42vh; overflow: auto; border-bottom: 1px solid #ffffff1f; }
+    figcaption small { display: none; }
+    #p-line { height: 84px; }
   }
 </style>
 </head>
@@ -679,6 +682,12 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMod
 $('#setBase').onclick = setBase;
 $('#restart').onclick = () => openTopic(topic.id);
 addEventListener('hashchange', () => openTopic(location.hash.slice(1)));
+// phones: the pictures stay above the sliders, so a slider change is visible
+const plots = $('#plots'), knobs = $('#knobs'), phonePlay = matchMedia('(max-width: 800px)');
+function placePlots() { phonePlay.matches ? knobs.before(plots) : $('#out').insertBefore(plots, $('#out > .note')); }
+phonePlay.addEventListener('change', placePlots);
+addEventListener('resize', placePlots);
+placePlots();
 openTopic(location.hash.slice(1));
 // switching the language reloads the page: he.js calls keep() first, and the sliders come back where they were
 function keep() { sessionStorage.keep = JSON.stringify({ S, base, preset: $('[data-preset].on')?.dataset.preset }); }
