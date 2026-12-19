@@ -29,7 +29,7 @@
   .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 12px; }
   .row > b { font-weight: 400; color: var(--grey); }
   .legend span { border: 1.5px solid var(--c); border-radius: 999px; padding: 1px 9px; }
-  .legend .sign { border: 0; padding: 0 2px; }
+  .legend .sign { border: 0; padding: 0 2px; } .legend .cm { font-size: 20px; line-height: 1; }
   .basics button { background: none; border: 1.5px solid var(--yellow); border-radius: 6px; padding: 2px 9px; cursor: pointer; font-size: 12px; }
   .basics button:hover, .basics button.sel { background: #F4E40926; }
   .play { color: inherit; text-decoration: none; border: 1.5px solid #ffffff70; border-radius: 999px; padding: 3px 12px; font-size: 12px; }
@@ -48,8 +48,9 @@
   .link .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
   .link .badge { transition: opacity .4s; }
   .link:not(.drawn) .badge { opacity: 0; }
-  .link .badge circle { fill: var(--bg); stroke: var(--line); stroke-opacity: .55; stroke-width: 1.2; }
-  .link .badge text { fill: #fff; font: 16px KaTeX_Main, serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .better { --c: var(--green); } .worse { --c: var(--red); } .depends { --c: var(--yellow); }
+  .link .badge circle { fill: var(--c, var(--grey)); stroke: var(--bg); stroke-width: 1.2; }
+  .link .badge text { fill: var(--bg); font: 600 25px "Fira Code", Consolas, monospace; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
   .link .badge { cursor: pointer; }
   .link.hl .edge { stroke-opacity: 1; stroke-width: 2.4; }
 
@@ -68,6 +69,8 @@
   .node.proc { --c: var(--orange); }
   .node.world { --c: var(--red); }
   .node.out { --c: var(--green); }
+  .nature { --c: #5CD0B3; } .part { --c: #F0AC5F; }   /* the physics page; also colours its column titles */
+  .col { position: absolute; top: 12px; transform: translateX(-50%); margin: 0; white-space: nowrap; font: 400 27px KaTeX_Main, serif; color: var(--c); }
   .node:hover, .node:focus-visible { box-shadow: 0 0 14px var(--c); outline: none; }
   .node.sel { --c: var(--yellow); box-shadow: 0 0 16px var(--yellow); }
   @keyframes pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
@@ -113,14 +116,12 @@
   ul.conn button { background: none; border: 0; padding: 3px 0; cursor: pointer; text-align: left; line-height: 1.45; }
   ul.conn button:hover .nm { text-decoration: underline; }
   .sg { display: inline-block; width: 20px; font: 17px KaTeX_Main, serif; }
+  .sg.better, .sg.worse, .sg.depends { width: 24px; margin: 0 5px 0 -9px; font: 600 22px/24px "Fira Code", Consolas, monospace; text-align: center; border-radius: 50%; background: var(--c); color: var(--bg); }
+  .say { color: var(--c); }
   .why { color: var(--grey); font-size: 12.5px; display: block; padding-left: 20px; }
   table.trade { border-collapse: collapse; width: 100%; margin: 6px 0; }
   table.trade td { padding: 4px 6px; border-bottom: 1px solid #ffffff1a; }
-  table.trade td:first-child { font: 20px KaTeX_Main, serif; width: 26px; text-align: center; }
-  table.trade .better td:first-child, table.trade .better .v { color: var(--green); }
-  table.trade .worse td:first-child, table.trade .worse .v { color: var(--red); }
-  table.trade .depends td:first-child, table.trade .depends .v { color: var(--yellow); }
-  table.trade .v { text-align: right; white-space: nowrap; }
+  table.trade .v { color: var(--c); text-align: right; white-space: nowrap; }
   .small { font-size: 12px; color: var(--grey); line-height: 1.45; }
   .ghost { background: none; border: 1.5px solid var(--grey); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
 
@@ -139,13 +140,14 @@
 <header>
   <h1>Radar trade-off tree</h1>
   <a class="play" href="playground.html">try it in the playground →</a>
+  <a class="play" id="other" href="tree.html?physics">the physics and electronics behind it →</a>
   <div class="row legend">
     <span style="--c:var(--blue)">a knob you choose</span>
     <span style="--c:var(--orange)">a processing choice</span>
     <span style="--c:var(--red)">the target</span>
     <span style="--c:#ffffffb0">in between</span>
     <span style="--c:var(--green)">what you get</span>
-    <span class="sign"><span class="cm">+</span> more gives more · <span class="cm">−</span> more gives less</span>
+    <span class="sign"><span class="cm">+</span> more gives more · <span class="cm">−</span> more gives less · <b class="say better">green = good</b> · <b class="say worse">red = bad</b></span>
   </div>
   <div class="row basics" id="basics"><b>Basics:</b></div>
   <div class="hint">Point at a bubble to see what it touches. Click it to learn what it is and watch the clips. On a knob, press "turn it up" to see what gets better and what gets worse.</div>
@@ -178,6 +180,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="tree-data.js"></script>
+<script src="physics-data.js"></script> <!-- tree.html?physics: same page, other bubbles -->
 <script>
 const $ = s => document.querySelector(s);
 const tex = (s, display = false) => window.katex
@@ -186,7 +189,8 @@ const tex = (s, display = false) => window.katex
 const rich = s => s.replace(/\$([^$]+)\$/g, (_, m) => tex(m));
 const sec = t => t.split(':').reduce((a, b) => a * 60 + +b, 0);
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
-const KIND = { knob: 'a knob you choose', proc: 'a processing choice', world: 'the target (not your choice)', mid: 'in between', out: 'what you get' };
+const KIND = { knob: 'a knob you choose', proc: 'a processing choice', world: 'the target (not your choice)', mid: 'in between', out: 'what you get',
+  nature: 'nature (you cannot change it, only use it)', part: 'electronics (a part inside the radar)' };
 const symName = n => (n.sym ? tex(n.sym) + ' ' : '') + n.name;
 
 const stage = $('#stage'), svg = $('#edges'), view = $('#view');
@@ -215,8 +219,8 @@ const NS = 'http://www.w3.org/2000/svg';
 LINKS.forEach((l, i) => {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'link' + (l.soft ? ' soft' : ''));
-  g.innerHTML = `<path class="hit"/><path class="edge"/>
-    <g class="badge"><circle r="9"/><text>${l.sign > 0 ? '+' : '−'}</text></g>`;
+  g.innerHTML = `<path class="hit"/><path class="edge"/>` +
+    (l.sign ? `<g class="badge"><circle r="14"/><text>${l.sign > 0 ? '+' : '−'}</text></g>` : '');
   g.onmouseenter = () => turn || hover(null, l);
   g.onmouseleave = () => turn || hover(null);
   g.onclick = e => { e.stopPropagation(); openLink(l); };
@@ -226,13 +230,13 @@ LINKS.forEach((l, i) => {
 
 function geometry() {
   for (const l of LINKS) {
-    const A = byId[l.from], B = byId[l.to];
-    const x1 = A.x + el[l.from].offsetWidth / 2, y1 = A.y;
-    const x2 = B.x - el[l.to].offsetWidth / 2 - 3, y2 = B.y;
-    const dx = Math.max(30, (x2 - x1) / 2);
+    const A = byId[l.from], B = byId[l.to], way = Math.sign(B.x - A.x);   // 1 = to the right, -1 = to the left
+    const x1 = A.x + way * el[l.from].offsetWidth / 2, y1 = A.y;
+    const x2 = B.x - way * (el[l.to].offsetWidth / 2 + 3), y2 = B.y;
+    const dx = way * Math.max(30, way * (x2 - x1) / 2);
     const d = `M${x1} ${y1}C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`;
     l.g.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
-    l.g.querySelector('.badge').setAttribute('transform', `translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})`);
+    l.g.querySelector('.badge')?.setAttribute('transform', `translate(${(x1 + x2) / 2} ${(y1 + y2) / 2})`);
   }
 }
 
@@ -292,12 +296,20 @@ function effects(start, dir) {
 }
 const verdict = (n, v) => v === 0 ? 'depends' : v * n.good > 0 ? 'better' : 'worse';
 
+// is this connection good or bad? Normally for "more of the first bubble"; while a knob is turned, for what is happening now
+const linkVerdict = l => l.soft || !l.sign ? '' : verdict(byId[l.to], l.sign * (turn && l.from in turn.eff ? turn.eff[l.from] : 1));
+const paintSigns = () => LINKS.forEach(l => {
+  const v = linkVerdict(l);
+  for (const k of ['better', 'worse', 'depends']) l.g.classList.toggle(k, k === v);
+});
+paintSigns();
+
 function setTurn(id, dir) {
   NODES.forEach(n => { el[n.id].classList.remove('on', 'better', 'worse', 'depends'); el[n.id].querySelector('.eff')?.remove(); });
   LINKS.forEach(l => l.g.classList.remove('on'));
   stage.classList.remove('turning');
   turn = null;
-  if (!id) return;
+  if (!id) return paintSigns();
   const eff = effects(id, dir);
   turn = { id, dir, eff };
   stage.classList.add('turning');
@@ -310,6 +322,7 @@ function setTurn(id, dir) {
     e.insertAdjacentHTML('beforeend', `<span class="eff">${v > 0 ? '▲' : v < 0 ? '▼' : '?'}</span>`);
   }
   LINKS.forEach(l => l.g.classList.toggle('on', l.from in eff && !l.soft));
+  paintSigns();
 }
 
 function tradeTable() {
@@ -319,10 +332,9 @@ function tradeTable() {
     const n = byId[nid];
     if (n.kind === 'out' && nid !== turn.id) rows[verdict(n, v)].push([n, v]);
   }
-  const mark = { better: '+', worse: '−', depends: '?' };
   const word = { better: 'better', worse: 'worse', depends: 'it depends' };
   const tr = k => rows[k].map(([n, v]) =>
-    `<tr class="${k}"><td>${mark[k]}</td><td>${symName(n)}</td><td class="v">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${word[k]}</td></tr>`).join('');
+    `<tr class="${k}"><td>${symName(n)}</td><td class="v">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${word[k]}</td></tr>`).join('');
   const notes = outL[turn.id].filter(l => l.soft).map(l => `<p class="small">Not counted: ${rich(l.why)}</p>`).join('');
   return `<h3>Turning it ${turn.dir > 0 ? 'up ▲' : 'down ▼'}</h3>
     <table class="trade">${tr('better')}${tr('worse')}${tr('depends')}</table>${notes}
@@ -333,11 +345,12 @@ function tradeTable() {
 // ---------- side panel ----------
 const info = $('#info'), player = $('#player'), clipList = $('#clips'), now = $('#now');
 const connList = (links, other) => `<ul class="conn">${links.map(l =>
-  `<li><button data-link="${LINKS.indexOf(l)}"><span class="sg">${l.sign > 0 ? '+' : '−'}</span><span class="nm">${symName(byId[l[other]])}</span>
+  `<li><button data-link="${LINKS.indexOf(l)}"><span class="sg ${linkVerdict(l)}">${l.sign ? (l.sign > 0 ? '+' : '−') : other === 'to' ? '→' : '←'}</span><span class="nm">${symName(byId[l[other]])}</span>
    <span class="why">${rich(l.why)}</span></button></li>`).join('')}</ul>`;
 
 function openNode(id) {
   const n = byId[id], canTurn = n.kind === 'knob' || n.kind === 'proc';
+  if (n.kind === 'home') return location.href = 'tree.html#' + id;   // lives in the trade-off tree
   if (!turn || turn.id !== id) setTurn(null);
   select(id);
   info.innerHTML = `<div class="kind">${KIND[n.kind]}</div>
@@ -361,7 +374,8 @@ function openLink(l) {
   const A = byId[l.from], B = byId[l.to];
   info.innerHTML = `<div class="kind">a connection${l.soft ? ' (cancelled by processing)' : ''}</div>
     <h2>${symName(A)} → ${symName(B)}</h2>
-    <p>More <b>${A.name.toLowerCase()}</b> gives <b>${l.sign > 0 ? 'more' : 'less'} ${B.name.toLowerCase()}</b>.</p>
+    ${l.sign ? `<p>More <b>${A.name.toLowerCase()}</b> gives <b>${l.sign > 0 ? 'more' : 'less'} ${B.name.toLowerCase()}</b>.
+      ${l.soft ? '' : `That's <b class="say ${linkVerdict(l)}">${linkVerdict(l) === 'better' ? 'good' : 'bad'}</b>.`}</p>` : ''}
     <p>${rich(l.why)}</p>
     <ul class="conn">
       <li><button data-node="${A.id}"><span class="sg">←</span><span class="nm">${symName(A)}</span></button></li>

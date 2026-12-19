@@ -3,7 +3,7 @@
 // NODES  kind: knob = a choice you make, proc = a processing choice, world = the target,
 //              mid = in between, out = what you get.
 //        x, y = centre of the bubble on a 1600 x 960 canvas.
-//        good (outcomes only): +1 bigger is better, -1 smaller is better.
+//        good (mid and out only): +1 bigger is better, -1 smaller is better. Colours the + and − signs.
 //        Text can hold math between $...$ (LaTeX).
 // LINKS  sign +1: more of `from` gives more of `to`;  -1: more of `from` gives less of `to`.
 //        soft: true = true in the raw receiver but cancelled by processing (drawn dashed, not followed).
@@ -95,6 +95,11 @@ const VIDEOS = {
     "file": "videos/MATLAB/Pulse waveform basics： Visualizing radar performance with the ambiguity function.mp4",
     "title": "Pulse waveform basics: Visualizing radar performance with the ambiguity function",
     "channel": "MATLAB"
+  },
+  "MBnnXbOM5S4": {
+    "file": "videos/3Blue1Brown/The more general uncertainty principle, regarding Fourier transforms.mp4",
+    "title": "The more general uncertainty principle, regarding Fourier transforms",
+    "channel": "3Blue1Brown"
   }
 };
 
@@ -155,7 +160,8 @@ const NODES = [
     clips: [['Ey-Z93BbQ0Y', '0:30', '1:32', 'Longer pulse, more energy'],
             ['Ey-Z93BbQ0Y', '1:40', '2:00', 'The trade-off table'],
             ['MmpPfQ8WoWk', '1:04', '3:08', 'Pulse width and range resolution'],
-            ['UCir6mOW2OU', '8:30', '9:30', 'Narrow pulse: better resolution, lower SNR']] },
+            ['UCir6mOW2OU', '8:30', '9:30', 'Narrow pulse: better resolution, lower SNR'],
+            ['MBnnXbOM5S4', '8:59', '10:21', 'Long or short? One pulse cannot show distance and speed sharply']] },
 
   { id: 'bw', kind: 'knob', x: 115, y: 785, name: 'Bandwidth', sym: 'B',
     what: 'How wide a range of frequencies the signal covers. For an FMCW radar: how far the chirp sweeps (for example 1.6 GHz).',
@@ -224,50 +230,50 @@ const NODES = [
     clips: [['UKbQcEZIKgc', '2:38', '3:39', 'Radar cross section']] },
 
   // ---------- in between ----------
-  { id: 'beam', kind: 'mid', x: 430, y: 250, name: 'Beamwidth', sym: '\\theta_{3\\text{dB}}',
+  { id: 'beam', kind: 'mid', good: -1, x: 430, y: 250, name: 'Beamwidth', sym: '\\theta_{3\\text{dB}}',
     what: 'How wide the main beam is, measured where its power has dropped to half (−3 dB).',
     formula: T`\theta_{3\text{dB}} \approx \frac{\lambda}{D}`,
     clips: [['MmpPfQ8WoWk', '4:09', '6:13', 'Beamwidth and telling angles apart'],
             ['MmpPfQ8WoWk', '6:13', '7:16', 'What sets the beamwidth']] },
 
-  { id: 'grating', kind: 'mid', x: 700, y: 55, name: 'Grating lobes', sym: '',
+  { id: 'grating', kind: 'mid', good: -1, x: 700, y: 55, name: 'Grating lobes', sym: '',
     what: 'Full-strength copies of the main beam pointing in wrong directions. They appear when the elements are spaced more than $\\lambda/2$ apart.',
     clips: [['eBHbCZo9QrM', '3:40', '4:11', 'Grating lobes']] },
 
-  { id: 'sll', kind: 'mid', x: 960, y: 105, name: 'Angle sidelobes', sym: '',
+  { id: 'sll', kind: 'mid', good: -1, x: 960, y: 105, name: 'Angle sidelobes', sym: '',
     what: 'Smaller bumps of sensitivity outside the main beam. A strong object off to the side can sneak in through them. A plain (untapered) array has its first sidelobe about 13 dB below the main beam.',
     clips: [['Gc4y4B27PDM', '3:46', '4:52', 'Sidelobes'],
             ['jSDLfcNhThw', '12:22', '12:54', 'Sidelobes in the antenna pattern']] },
 
-  { id: 'gain', kind: 'mid', x: 430, y: 315, name: 'Antenna gain', sym: 'G',
+  { id: 'gain', kind: 'mid', good: 1, x: 430, y: 315, name: 'Antenna gain', sym: 'G',
     what: 'How strongly the antenna focuses energy in one direction, compared with spreading it everywhere. It counts twice: once on transmit, once on receive.',
     formula: T`G = \frac{4\pi A_e}{\lambda^2}`,
     clips: [['UKbQcEZIKgc', '1:33', '2:38', 'Gain in the radar equation'],
             ['UKbQcEZIKgc', '4:10', '4:41', 'Gain and effective aperture']] },
 
-  { id: 'atm', kind: 'mid', x: 430, y: 595, name: 'Air & rain loss', sym: 'L',
+  { id: 'atm', kind: 'mid', good: -1, x: 430, y: 595, name: 'Air & rain loss', sym: 'L',
     what: 'Energy soaked up by air, water vapour and rain on the way out and back. It grows with frequency.',
     formula: T`P_r \propto \frac{1}{L}`,
     clips: [['e0M7FiU0NeI', '2:11', '2:42', 'Losses']] },
 
-  { id: 'echo', kind: 'mid', x: 960, y: 415, name: 'Echo strength', sym: 'P_r',
+  { id: 'echo', kind: 'mid', good: 1, x: 960, y: 415, name: 'Echo strength', sym: 'P_r',
     what: 'How much energy comes back from the target. This bubble is the radar equation.',
     formula: T`P_r = \frac{P_t\,G^2\,\lambda^2\,\sigma}{(4\pi)^3\,R^4\,L}`,
     clips: [['UKbQcEZIKgc', '0:33', '2:38', 'The radar equation'],
             ['e0M7FiU0NeI', '1:07', '1:38', 'The signal part of SNR']] },
 
-  { id: 'noise', kind: 'mid', x: 960, y: 570, name: 'Noise power', sym: 'N',
+  { id: 'noise', kind: 'mid', good: -1, x: 960, y: 570, name: 'Noise power', sym: 'N',
     what: 'The random hiss the echo has to compete with. Set by temperature, the receiver\'s noise figure and the bandwidth it listens to.',
     formula: T`N = k\,T_0\,F\,B`,
     clips: [['e0M7FiU0NeI', '3:12', '4:45', 'Thermal noise'],
             ['e0M7FiU0NeI', '4:45', '5:16', 'Noise grows with bandwidth']] },
 
-  { id: 'rsl', kind: 'mid', x: 1205, y: 880, name: 'Range sidelobes', sym: '',
+  { id: 'rsl', kind: 'mid', good: -1, x: 1205, y: 880, name: 'Range sidelobes', sym: '',
     what: 'Small fake "shoulders" on either side of a compressed echo. The shoulders of a big target can bury a small target close to it.',
     clips: [['Ey-Z93BbQ0Y', '12:24', '13:56', 'Range sidelobes'],
             ['Ey-Z93BbQ0Y', '13:56', '14:58', 'Lower sidelobes with Barker codes']] },
 
-  { id: 'snr', kind: 'mid', x: 1205, y: 300, name: 'Signal-to-noise', sym: '\\text{SNR}',
+  { id: 'snr', kind: 'mid', good: 1, x: 1205, y: 300, name: 'Signal-to-noise', sym: '\\text{SNR}',
     what: 'Echo divided by noise (after processing). The single number that decides whether a target can be seen.',
     formula: T`\text{SNR} = \frac{P_t\,G^2\,\lambda^2\,\sigma\,\tau}{(4\pi)^3\,R^4\,k\,T_0\,F\,L}`,
     clips: [['NtyU6aKZ-cY', '4:39', '5:39', 'Above or below the detection line']] },
@@ -295,7 +301,8 @@ const NODES = [
   { id: 'dr', kind: 'out', good: -1, x: 1470, y: 915, name: 'Range resolution', sym: '\\Delta R',
     what: 'The smallest gap in distance between two targets that the radar can still tell apart.',
     formula: T`\Delta R = \frac{c}{2B} \quad \left(\text{plain pulse: } \frac{c\,\tau}{2}\right)`,
-    clips: [['MmpPfQ8WoWk', '1:04', '4:09', 'Range resolution']] },
+    clips: [['MmpPfQ8WoWk', '1:04', '4:09', 'Range resolution'],
+            ['MBnnXbOM5S4', '8:59', '9:38', 'Long echoes pile up, short ones stay apart']] },
 
   { id: 'blind', kind: 'out', good: -1, x: 1470, y: 760, name: 'Blind range', sym: 'R_{\\text{blind}}',
     what: 'The zone right in front of a pulsed radar where it cannot see, because it is still transmitting when the echo arrives. FMCW radars send and listen at the same time, so they have almost none.',
@@ -318,12 +325,14 @@ const NODES = [
     what: 'The smallest difference in speed between two targets that the radar can still tell apart.',
     formula: T`\Delta v = \frac{\lambda}{2\,M\,T_c}`,
     clips: [['MmpPfQ8WoWk', '9:51', '10:54', 'Velocity resolution'],
-            ['G_tmNtP0gw8', '13:30', '15:03', 'A real chip: $M = 40$, $\\Delta v \\approx 1.2$ m/s']] },
+            ['G_tmNtP0gw8', '13:30', '15:03', 'A real chip: $M = 40$, $\\Delta v \\approx 1.2$ m/s'],
+            ['MBnnXbOM5S4', '9:38', '10:21', 'A short pulse blurs the speeds, a long one sharpens them']] },
 
   { id: 'ttime', kind: 'out', good: -1, x: 1470, y: 630, name: 'Time per look', sym: 'T_{\\text{CPI}}',
     what: 'How long the radar needs to collect one full measurement. Shorter means faster updates.',
     formula: T`T_{\text{CPI}} = M\,T_c = \frac{M}{\text{PRF}}`,
-    clips: [['G_tmNtP0gw8', '13:30', '14:32', 'The coherent processing interval']] },
+    clips: [['G_tmNtP0gw8', '13:30', '14:32', 'The coherent processing interval'],
+            ['MBnnXbOM5S4', '1:02', '1:48', 'Two turn signals: why you have to watch longer to be sure']] },
 ];
 
 const LINKS = [
@@ -424,7 +433,7 @@ const BASICS = [
   { name: 'Complex numbers', sym: 'j', clips: [['1rueho621Pw', '0:00', null, 'What $j$ actually does (whole video)']] },
   { name: 'I/Q sampling', sym: 'I + jQ', clips: [['Ev3lZClnLhQ', '1:03', '3:10', 'One sine wave is not enough to know the phase'], ['Ev3lZClnLhQ', '9:54', '10:58', 'I and Q give the phase']] },
   { name: 'Sampling & aliasing', sym: 'f_s \\ge 2f_{\\max}', clips: [['eBHbCZo9QrM', '0:15', '0:45', 'The golden rule'], ['eBHbCZo9QrM', '2:06', '3:40', 'Sample too slowly and signals fold back']] },
-  { name: 'FFT', sym: 'X[k]', clips: [['MlcydOwmRIY', '14:37', '17:26', 'The FFT, with code']] },
+  { name: 'FFT', sym: 'X[k]', clips: [['MlcydOwmRIY', '14:37', '17:26', 'The FFT, with code'], ['MBnnXbOM5S4', '2:50', '5:39', 'What the Fourier transform does: winding a signal around a circle'], ['MBnnXbOM5S4', '5:42', '7:03', 'Long signal, sharp peak; short signal, wide peak']] },
   { name: 'Matched filter', sym: 'h(t)', clips: [['Ey-Z93BbQ0Y', '5:40', '8:17', 'The matched filter'], ['NtyU6aKZ-cY', '5:39', '8:44', 'The matched filter']] },
   { name: 'FMCW radar', sym: 'f_{\\text{beat}}', clips: [['MlcydOwmRIY', '0:35', '1:20', 'Block diagram of an FMCW radar'], ['xUGWHGjCtII', '5:00', '6:40', 'Beat frequency tells distance'], ['G_tmNtP0gw8', '10:40', '13:20', 'Phase from chirp to chirp tells speed']] },
   { name: 'Pulse-Doppler', sym: 'f_D', clips: [['NtyU6aKZ-cY', '13:00', '16:40', 'Speed from the phase across pulses']] },
