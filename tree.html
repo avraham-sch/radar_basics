@@ -145,8 +145,10 @@
     header { padding: 6px 10px 4px; gap: 6px 10px; }
     h1 { font-size: 20px; }
     .hint { display: none; } .phone { display: block; }
-    .legend, .basics { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
-    .legend > *, .basics > * { flex: none; }
+    .basics { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+    .basics > * { flex: none; }
+    .legend { flex-wrap: wrap; }
+    .legend .sign { flex-basis: 100%; }
     #view { overflow: hidden; touch-action: none; }   /* the tree is moved and zoomed by the script below */
     #zoom { display: flex; flex-direction: column; gap: 6px; position: absolute; inset-inline-end: 10px; bottom: 10px; z-index: 2; }
     #zoom button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #ffffff70; background: var(--panel); font-size: 22px; cursor: pointer; }
