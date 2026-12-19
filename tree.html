@@ -138,7 +138,7 @@
   .tm { color: var(--yellow); margin-inline-end: 6px; }
   .src { float: inline-end; font-size: 11px; border-radius: 999px; padding: 0 7px; margin-inline-start: 6px; border: 1px solid var(--blue); color: var(--blue); }
   .src.other { border-color: var(--grey); color: var(--grey); }
-  .phone { display: none; }
+  .phone, #zoom { display: none; }
   /* phones: a small header, the tree fills the height and swipes sideways; the side panel covers the screen */
   @media (max-width: 800px), (max-height: 500px) {
     body { grid-template-columns: minmax(0, 1fr); }
@@ -147,7 +147,9 @@
     .hint { display: none; } .phone { display: block; }
     .legend, .basics { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
     .legend > *, .basics > * { flex: none; }
-    #view { overflow: auto; direction: ltr; }   /* ltr: in Hebrew the tree could not be swiped sideways */
+    #view { overflow: hidden; touch-action: none; }   /* the tree is moved and zoomed by the script below */
+    #zoom { display: flex; flex-direction: column; gap: 6px; position: absolute; inset-inline-end: 10px; bottom: 10px; z-index: 2; }
+    #zoom button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #ffffff70; background: var(--panel); font-size: 22px; cursor: pointer; }
     body.open aside { position: fixed; inset: 0; width: auto; z-index: 5; }
     #close { position: fixed; background: var(--panel); border-radius: 50%; width: 40px; height: 40px; z-index: 6; }
   }
@@ -168,7 +170,7 @@
   </div>
   <div class="row basics" id="basics"><b>Basics:</b></div>
   <div class="hint">Point at a bubble to see what it touches. Click it to learn what it is and watch the clips. On a knob, press "turn it up" to see what gets better and what gets worse.</div>
-  <div class="hint phone">Swipe to see the whole tree, or turn your phone sideways. Tap a bubble to learn about it.</div>
+  <div class="hint phone">The whole tree is shown. Pinch, or use + and −, to zoom. Tap a bubble to learn about it.</div>
 </header>
 
 <main id="view">
@@ -182,6 +184,7 @@
       </defs>
     </svg>
   </div>
+  <div id="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
 </main>
 
 <aside id="panel">
@@ -274,13 +277,64 @@ geometry();
 document.fonts.ready.then(() => { geometry(); drawIn(); });
 document.fonts.addEventListener('loadingdone', geometry);
 
-// fit the 1600 x 960 canvas into the window; on phones fit only the height (never below 60%) and swipe sideways
+// fit the 1600 x 960 canvas into the window. On phones the whole tree starts in view; pinch, drag, or + / − zoom it.
 const phone = matchMedia('(max-width: 800px), (max-height: 500px)');
+let fit = 1, zoom = 1, panX = 0, panY = 0;
+function place() {
+  const w = view.clientWidth, h = view.clientHeight, s = fit * zoom;
+  if (!phone.matches) {
+    stage.style.transform = `translate(${(w - 1600 * s) / 2}px, ${(h - 960 * s) / 2}px) scale(${s})`;
+    return;
+  }
+  const tw = 1600 * s, th = 960 * s;
+  panX = tw <= w ? (w - tw) / 2 : Math.min(0, Math.max(w - tw, panX));
+  panY = th <= h ? (h - th) / 2 : Math.min(0, Math.max(h - th, panY));
+  stage.style.transform = `translate(${panX}px, ${panY}px) scale(${s})`;
+}
+function zoomAt(next, cx, cy) {
+  const old = fit * zoom;
+  zoom = Math.min(5, Math.max(1, next));
+  const s = fit * zoom;
+  panX = cx - (cx - panX) * (s / old);
+  panY = cy - (cy - panY) * (s / old);
+  place();
+}
 new ResizeObserver(() => {
-  const w = view.clientWidth, h = view.clientHeight;
-  const s = phone.matches ? Math.max(h / 960, .6) : Math.min(w / 1600, h / 960);
-  stage.style.transform = `translate(${Math.max(0, (w - 1600 * s) / 2)}px, ${Math.max(0, (h - 960 * s) / 2)}px) scale(${s})`;
+  fit = Math.min(view.clientWidth / 1600, view.clientHeight / 960);
+  if (!phone.matches) zoom = 1;
+  place();
 }).observe(view);
+phone.addEventListener('change', () => { zoom = 1; place(); });
+$('#zin').onclick = () => zoomAt(zoom * 1.4, view.clientWidth / 2, view.clientHeight / 2);
+$('#zout').onclick = () => zoomAt(zoom / 1.4, view.clientWidth / 2, view.clientHeight / 2);
+
+const fingers = new Map();
+let dragged = false, pinch = 0;
+view.addEventListener('pointerdown', e => {
+  if (!phone.matches || e.target.closest('#zoom')) return;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  dragged = false;
+});
+view.addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return;
+  const prev = fingers.get(e.pointerId);
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const r = view.getBoundingClientRect();
+  if (fingers.size === 2) {
+    const [a, b] = [...fingers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch) zoomAt(zoom * dist / pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    pinch = dist; dragged = true;
+  } else if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 6 || dragged) {
+    dragged = true;
+    panX += e.clientX - prev.x; panY += e.clientY - prev.y;
+    place();
+  }
+});
+const dropFinger = e => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = 0; };
+view.addEventListener('pointerup', dropFinger);
+view.addEventListener('pointercancel', dropFinger);
+view.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 
 // ---------- highlighting ----------
 let selected = null, turn = null;

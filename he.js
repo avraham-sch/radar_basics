@@ -25,8 +25,10 @@ const HE = {
   "Basics:": "יסודות:",
   "Point at a bubble to see what it touches. Click it to learn what it is and watch the clips. On a knob, press \"turn it up\" to see what gets better and what gets worse.":
     "הצביעו על בועה כדי לראות על מה היא משפיעה. לחצו עליה כדי ללמוד מה היא ולצפות בקטעים. בכפתור, לחצו על \"להגדיל\" כדי לראות מה משתפר ומה נפגע.",
-  "Swipe to see the whole tree, or turn your phone sideways. Tap a bubble to learn about it.":
-    "החליקו כדי לראות את כל העץ, או סובבו את הטלפון לרוחב. הקישו על בועה כדי ללמוד עליה.",
+  "The whole tree is shown. Pinch, or use + and −, to zoom. Tap a bubble to learn about it.":
+    "כל העץ מוצג. צבטו, או השתמשו ב־+ וב־−, כדי להגדיל ולהקטין. הקישו על בועה כדי ללמוד עליה.",
+  "Zoom in": "להגדיל",
+  "Zoom out": "להקטין",
   "An arrow means \"this decides that\". Click a bubble on the left or right to learn what it is and watch the clips. Click one in the middle to go to it in your trade-off tree.":
     "חץ פירושו \"זה קובע את זה\". לחצו על בועה משמאל או מימין כדי ללמוד מה היא ולצפות בקטעים. לחצו על בועה באמצע כדי לעבור אליה בעץ הפשרות.",
   "Nature": "טבע",
