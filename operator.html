@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"> <!-- keeps the website out of search engines -->
+<title>Operator skills</title>
+<!-- the same look as the tree: Marshall Bruner's colours, Computer Modern headings, Fira Code text -->
+<link rel="stylesheet" href="lib/katex.css">
+<link rel="stylesheet" href="lib/fira-code.css">
+<style>
+  :root { --bg: #183340; --panel: #1c3b49; --blue: #58C4DD; --red: #FC6255; --green: #83C167; --orange: #FF862F; --yellow: #F4E409; --grey: #a9b8bf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: #fff; font: 14px/1.6 "Fira Code", Consolas, monospace; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 18px; border-bottom: 1px solid #ffffff1f; }
+  h1 { margin: 0; font: 400 28px KaTeX_Main, "Times New Roman", serif; }
+  h2 { margin: 0 0 6px; font: 400 23px KaTeX_Main, "Times New Roman", serif; color: var(--c); }
+  .pill { color: inherit; text-decoration: none; border: 1.5px solid #ffffff70; border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+  .pill:hover { border-color: #fff; }
+  main { padding: 18px; max-width: 900px; }
+  .intro { color: var(--grey); margin: 0 0 18px; }
+  .topic { --c: var(--orange); border: 2px solid var(--c); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+  .topic p { margin: 4px 0 10px; }
+  .topic .why { color: var(--grey); }
+  .go { display: flex; flex-wrap: wrap; gap: 8px; }
+  .go a { color: var(--yellow); text-decoration: none; border: 1.5px solid var(--yellow); border-radius: 999px; padding: 3px 12px; }
+  .go a:hover { background: #F4E40922; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Operator skills</h1>
+  <a class="pill" href="tree.html">← trade-off tree</a>
+  <a class="pill" href="playground.html">playground</a>
+</header>
+<main>
+  <p class="intro">The tree is about how a radar is designed. This page is about what the person at the screen checks and does. One topic at a time.</p>
+
+  <section class="topic">
+    <h2>Bias and calibration</h2>
+    <p>A bias is an error that is the same on every measurement: the radar always reads the bearing a little too far clockwise, or the distance a little too long. It comes from small things: north set slightly wrong when the radar was put up, a radar that is not perfectly level, delays in cables and electronics, and air that bends the beam.</p>
+    <p class="why">Why the operator cares: averaging many measurements cleans up random error, but not a bias, so every launch point the radar reports is off the same way. Launches from sites whose position is known show the bias, and the miss pattern tells which kind it is.</p>
+    <div class="go">
+      <a href="bias-deck.html">the slides →</a>
+      <a href="playground.html#bias">see what a bias does →</a>
+      <a href="playground.html#find">find a hidden bias →</a>
+    </div>
+  </section>
+</main>
+<script src="tree-data.js"></script> <!-- he.js translates the tree's names too, so it needs them -->
+<script src="he.js"></script> <!-- Hebrew and the language button -->
+<script>function keep() {}   // he.js calls this before it switches the language: nothing to keep here</script>
+</body>
+</html>

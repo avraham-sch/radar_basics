@@ -1,4 +1,4 @@
-// Hebrew for tree.html and playground.html, and the button that switches the language.
+// Hebrew for all the pages (tree, playground, operator skills, the bias pages), and the button that switches the language.
 // The pages load it after the data files and before their own script.
 //
 // HE: 'the English exactly as on the page': 'the Hebrew'. {} = a value the page fills in, in the same order.
@@ -759,6 +759,404 @@ const HE = {
     "במכ״ם FMCW מטרה רחוקה יותר יוצרת תדר פעימה גבוה יותר. הדוגם יכול לעקוב רק אחרי תדרים עד חצי מהקצב שלו, וזה קובע את המרחק הברור הגדול ביותר.",
   "An echo that comes back before the switch has turned to \"listen\" is lost. With a pulse of 1 µs that is everything closer than 150 m.":
     "הד שחוזר לפני שהמתג עבר ל\"האזנה\" הולך לאיבוד. עם פולס של 1 µs, זה כל מה שקרוב יותר מ־150 m.",
+  // ---------- bias tabs and operator.html ----------
+  "operator skills →": "מיומנויות מפעיל ←",
+  "operator skills": "מיומנויות מפעיל",
+  "Operator skills": "מיומנויות מפעיל",
+  "playground": "מגרש המשחקים",
+  "radar": "מכ״ם",
+  "Radar bias": "הטיית מכ״ם",
+  "Find the bias": "למצוא את ההטיה",
+  "Range bias": "הטיה בטווח",
+  "Bearing bias": "הטיה באזימוט",
+  "Elevation bias": "הטיה בהגבהה",
+  "Range correction": "תיקון טווח",
+  "Bearing correction": "תיקון אזימוט",
+  "Elevation correction": "תיקון הגבהה",
+  "Random error": "שגיאה אקראית",
+  "Launches per site": "שיגורים לכל אתר",
+  "The bias (the same error every time)": "ההטיה (אותה שגיאה בכל פעם)",
+  "Your correction": "התיקון שלכם",
+  "new hidden bias": "הטיה נסתרת חדשה",
+  "show the answer": "להראות את התשובה",
+  "Known launch sites, seen from above": "אתרי שיגור ידועים, במבט מלמעלה",
+  "What does a bias do to the launch points the radar reports?": "מה עושה הטיה לנקודות השיגור שהמכ״ם מדווח?",
+  "A bias is hidden in this radar. Use the known launch sites to find it, then correct it.":
+    "במכ״ם הזה מוסתרת הטיה. השתמשו באתרי השיגור הידועים כדי למצוא אותה, ואז תקנו אותה.",
+  "A bias is an error that is the same every time, unlike random error. Here the bearing is off by 0.15°: every arrow points sideways, and the far sites miss the most. The whole picture turns around the radar.":
+    "הטיה היא שגיאה שחוזרת זהה בכל פעם, בניגוד לשגיאה אקראית. כאן האזימוט סוטה ב־0.15°: כל החצים מצביעים הצידה, והאתרים הרחוקים מחטיאים הכי הרבה. כל התמונה מסתובבת סביב המכ״ם.",
+  "Set the bearing bias back to 0 and move the range bias: now every arrow points toward or away from the radar, about the same length near and far.":
+    "החזירו את ההטיה באזימוט ל־0 והזיזו את ההטיה בטווח: עכשיו כל החצים מצביעים אל המכ״ם או ממנו, באורך דומה בקרוב וברחוק.",
+  "Try the elevation bias: the radar sees the flight a little too high, so tracing it back down to the ground ends too far out. These misses grow with distance.":
+    "נסו את ההטיה בהגבהה: המכ״ם רואה את המעוף קצת גבוה מדי, ולכן כשמשחזרים אותו אחורה עד הקרקע מגיעים רחוק מדי. ההחטאות האלה גדלות עם המרחק.",
+  "Raise the random error: each launch now lands somewhere else (red dots). Add launches per site: the average settles down, but on the biased spot, not on the true site. Averaging removes random error, never a bias.":
+    "הגדילו את השגיאה האקראית: כל שיגור נוחת עכשיו במקום אחר (נקודות אדומות). הוסיפו שיגורים לכל אתר: הממוצע מתייצב, אבל על הנקודה המוטה, לא על האתר האמיתי. מיצוע מעלים שגיאה אקראית, אף פעם לא הטיה.",
+  "Ready? The <a href=\"#find\">Find the bias</a> tab hides a bias for you to find.":
+    "מוכנים? בלשונית <a href=\"#find\">למצוא את ההטיה</a> מוסתרת הטיה שתצטרכו למצוא.",
+  "Your correction is taken off every measurement. When it equals the hidden bias, the arrows shrink to almost nothing.":
+    "התיקון שלכם מופחת מכל מדידה. כשהוא שווה להטיה הנסתרת, החצים מתכווצים כמעט לאפס.",
+  "When the average miss is down to what random error alone leaves, you found it. Press \"show the answer\" to check.":
+    "כשההחטאה הממוצעת ירדה למה שהשגיאה האקראית לבדה משאירה, מצאתם. לחצו על \"להראות את התשובה\" כדי לבדוק.",
+  "Triangles: the known launch sites. Yellow arrows: where the radar says the launches started, on average. Red dots: single launches. Misses are drawn {}× longer, or they would be too small to see.":
+    "משולשים: אתרי השיגור הידועים. חצים צהובים: מאיפה לפי המכ״ם יצאו השיגורים, בממוצע. נקודות אדומות: שיגורים בודדים. ההחטאות מצוירות ארוכות פי {}, אחרת היו קטנות מכדי לראות.",
+  "Average miss: {} m. Random error alone would leave about {} m.": "החטאה ממוצעת: {} m. שגיאה אקראית לבדה הייתה משאירה בערך {} m.",
+  "Found it! What is left is only the random error.": "מצאתם! מה שנשאר הוא רק השגיאה האקראית.",
+  "The hidden bias: range {}, bearing {}, elevation {}.": "ההטיה הנסתרת: טווח {}, אזימוט {}, הגבהה {}.",
+  "The tree is about how a radar is designed. This page is about what the person at the screen checks and does. One topic at a time.":
+    "העץ עוסק באיך מתכננים מכ״ם. הדף הזה עוסק במה שהאדם שמול המסך בודק ועושה. נושא אחד בכל פעם.",
+  "Bias and calibration": "הטיה וכיול",
+  "A bias is an error that is the same on every measurement: the radar always reads the bearing a little too far clockwise, or the distance a little too long. It comes from small things: north set slightly wrong when the radar was put up, a radar that is not perfectly level, delays in cables and electronics, and air that bends the beam.":
+    "הטיה היא שגיאה שזהה בכל מדידה: המכ״ם תמיד קורא את האזימוט קצת יותר מדי עם כיוון השעון, או את המרחק קצת ארוך מדי. היא נובעת מדברים קטנים: צפון שנקבע קצת לא נכון כשהמכ״ם הוצב, מכ״ם שלא מפולס לגמרי, השהיות בכבלים ובאלקטרוניקה, ואוויר שמכופף את האלומה.",
+  "Why the operator cares: averaging many measurements cleans up random error, but not a bias, so every launch point the radar reports is off the same way. Launches from sites whose position is known show the bias, and the miss pattern tells which kind it is.":
+    "למה זה חשוב למפעיל: מיצוע של מדידות רבות מנקה שגיאה אקראית, אבל לא הטיה, ולכן כל נקודת שיגור שהמכ״ם מדווח זזה באותו אופן. שיגורים מאתרים שמיקומם ידוע חושפים את ההטיה, ודפוס ההחטאות מראה איזה סוג היא.",
+  "see what a bias does →": "לראות מה הטיה עושה ←",
+  "find a hidden bias →": "למצוא הטיה נסתרת ←",
+  "Close-up of one site": "תקריב של אתר אחד",
+  "to the radar": "אל המכ״ם",
+  "{}, {} from the radar.": "{}, {} מהמכ״ם.",
+  "Average miss {} m:": "החטאה ממוצעת {} m:",
+  "{} m away from the radar": "{} m הרחק מהמכ״ם",
+  "{} m toward the radar": "{} m לכיוון המכ״ם",
+  "{} m sideways, clockwise": "{} m הצידה, עם כיוון השעון",
+  "{} m sideways, counterclockwise": "{} m הצידה, נגד כיוון השעון",
+  "Click a site on the map to look at it here. True scale: one square is 100 m.": "לחצו על אתר במפה כדי לראות אותו כאן. קנה מידה אמיתי: כל משבצת היא 100 m.",
+  "Start with the sideways part (orange in the close-up). If it grows from the near site A to the far site E, the bearing is off: move the bearing correction until it is gone everywhere.":
+    "התחילו מהחלק שהצידה (כתום בתקריב). אם הוא גדל מהאתר הקרוב A לאתר הרחוק E, האזימוט סוטה: הזיזו את תיקון האזימוט עד שהוא נעלם בכל האתרים.",
+  "Now the part toward or away from the radar (blue). About the same at A and at E means range; growing with distance means elevation. Remove it with those two corrections.":
+    "עכשיו החלק שאל המכ״ם או ממנו (כחול). בערך אותו דבר ב־A וב־E אומר טווח; גדילה עם המרחק אומרת הגבהה. העלימו אותו בעזרת שני התיקונים האלה.",
+  // ---------- bias-deck.html ----------
+  "Where bias comes from":
+    "מאיפה מגיעה הטיה",
+  "← operator skills":
+    "→ מיומנויות מפעיל",
+  "A bias is a mistake that is the same on every measurement. It never comes from the target: it comes from the radar itself, from where it stands, and from the air. Most biases are tiny, a tenth of a degree or a few metres, but far away a tiny angle becomes a big miss.":
+    "הטיה היא טעות שזהה בכל מדידה. היא אף פעם לא באה מהמטרה: היא באה מהמכ״ם עצמו, מהמקום שבו הוא עומד, ומהאוויר. רוב ההטיות זעירות, עשירית מעלה או כמה מטרים, אבל במרחק גדול זווית זעירה הופכת להחטאה גדולה.",
+  "Bearing (direction)":
+    "אזימוט (כיוון)",
+  "North set slightly wrong":
+    "צפון שנקבע קצת לא נכון",
+  "Every bearing is measured from north. If the radar's north was set a little off when it was put up, every bearing is off by the same amount, and the whole picture turns around the radar.":
+    "כל אזימוט נמדד מהצפון. אם הצפון של המכ״ם נקבע קצת לא נכון כשהוא הוצב, כל אזימוט סוטה באותה מידה, וכל התמונה מסתובבת סביב המכ״ם.",
+  "Antenna turned on its mount":
+    "אנטנה מסובבת על התושבת",
+  "If the antenna sits slightly turned on the base it was lined up with, it adds the same turn to every bearing.":
+    "אם האנטנה יושבת קצת מסובבת ביחס לבסיס שאליו כוונה, היא מוסיפה את אותו סיבוב לכל אזימוט.",
+  "Timing of a turning antenna":
+    "תזמון של אנטנה מסתובבת",
+  "A turning antenna reports where it was pointing when the echo came back. If that angle is read a little late or early, every bearing shifts.":
+    "אנטנה מסתובבת מדווחת לאן היא הצביעה כשההד חזר. אם הזווית הזאת נקראת קצת מאוחר או מוקדם, כל אזימוט זז.",
+  "true north":
+    "צפון אמיתי",
+  "the radar's north":
+    "הצפון של המכ״ם",
+  "real target":
+    "המטרה האמיתית",
+  "where it is shown":
+    "איפה היא מוצגת",
+  "The radar measures every bearing from its own north. If that north is turned, everything it shows is turned by the same angle. (The angle is drawn much larger than in real life.)":
+    "המכ״ם מודד כל אזימוט מהצפון שלו. אם הצפון הזה מסובב, כל מה שהוא מציג מסובב באותה זווית. (הזווית מצוירת הרבה יותר גדולה מבמציאות.)",
+  "Elevation (up and down)":
+    "הגבהה (למעלה ולמטה)",
+  "The air bends the beam":
+    "האוויר מכופף את האלומה",
+  "The air gets thinner with height, so the beam curves slightly down. Targets look a little higher than they are, most of all near the horizon. Radars correct for an average air; on days the air is different, some error is left.":
+    "האוויר נעשה דליל יותר עם הגובה, ולכן האלומה מתעקלת מעט כלפי מטה. מטרות נראות קצת גבוהות ממה שהן, בעיקר ליד האופק. מכ״מים מתקנים לפי אוויר ממוצע; בימים שבהם האוויר שונה, נשארת שגיאה.",
+  "Echoes off the ground":
+    "הדים מהקרקע",
+  "At low angles part of the echo bounces off the ground and arrives together with the direct echo. The mix pulls the elevation reading.":
+    "בזוויות נמוכות חלק מההד ניתז מהקרקע ומגיע יחד עם ההד הישיר. התערובת מושכת את קריאת ההגבהה.",
+  "Antenna tilt":
+    "הטיית האנטנה לאחור",
+  "The up and down angle is measured from how far the antenna leans back. If that lean is not known exactly, every elevation is off.":
+    "זווית ההגבהה נמדדת לפי כמה האנטנה נוטה לאחור. אם הנטייה הזאת לא ידועה בדיוק, כל הגבהה סוטה.",
+  "A radar that is not level":
+    "מכ״ם שאינו מפולס",
+  "If the base leans a little, say toward north: looking north or south the elevation is off; looking east or west the bearing is off, more so the higher the target. The same lean gives a different error in every direction.":
+    "אם הבסיס נוטה מעט, נניח לצפון: כשמסתכלים צפונה או דרומה ההגבהה סוטה; כשמסתכלים מזרחה או מערבה האזימוט סוטה, ויותר ככל שהמטרה גבוהה יותר. אותה נטייה נותנת שגיאה שונה בכל כיוון.",
+  "Range (distance)":
+    "טווח (מרחק)",
+  "Delays in cables and electronics":
+    "השהיות בכבלים ובאלקטרוניקה",
+  "Distance comes from the echo's travel time. Every metre of cable and every part in the receiver adds a little delay. If it is not measured and taken off, every distance comes out too long.":
+    "המרחק נקבע לפי זמן המעבר של ההד. כל מטר של כבל וכל רכיב במקלט מוסיפים השהיה קטנה. אם היא לא נמדדת ומופחתת, כל מרחק יוצא ארוך מדי.",
+  "The clock":
+    "השעון",
+  "If the moment the pulse leaves is recorded slightly wrong, every distance shifts by the same amount.":
+    "אם הרגע שבו הפולס יוצא נרשם קצת לא נכון, כל מרחק זז באותה מידה.",
+  "What changes a bias over time":
+    "מה משנה הטיה עם הזמן",
+  "Moving the radar":
+    "הזזת המכ״ם",
+  "A new place means a new north, a new level and a new position. Everything set up before has to be checked again.":
+    "מקום חדש פירושו צפון חדש, פילוס חדש ומיקום חדש. את כל מה שכויל קודם צריך לבדוק שוב.",
+  "Sun and heat":
+    "שמש וחום",
+  "Heat bends the antenna and its stand a little during the day, so a bias can change between morning and afternoon.":
+    "החום מכופף מעט את האנטנה ואת המעמד שלה במהלך היום, ולכן הטיה יכולה להשתנות בין הבוקר לאחר הצהריים.",
+  "Replacing parts":
+    "החלפת רכיבים",
+  "A new cable or a new circuit card can change the delays, and with them the range bias.":
+    "כבל חדש או כרטיס חדש יכולים לשנות את ההשהיות, ואיתן את ההטיה בטווח.",
+  "A bias moves every measurement the same way. On the screen nothing looks wrong: the tracks are smooth and believable. That is what makes it dangerous.":
+    "הטיה מזיזה כל מדידה באותו אופן. על המסך שום דבר לא נראה לא בסדר: המסלולים חלקים ואמינים. זה מה שהופך אותה למסוכנת.",
+  "A range bias is different: the same number of metres near and far, always along the line to the radar.":
+    "הטיה בטווח שונה: אותו מספר מטרים בקרוב וברחוק, תמיד לאורך הקו אל המכ״ם.",
+  "What goes wrong":
+    "מה משתבש",
+  "The wrong launch point":
+    "נקודת שיגור שגויה",
+  "The radar traces a flight back to where it started. With a bias the whole flight is shifted, so the launch point it reports is shifted too. An elevation bias makes the flight look higher, so tracing it back down to the ground ends too far out.":
+    "המכ״ם משחזר מעוף אחורה עד המקום שממנו התחיל. עם הטיה כל המעוף מוזז, ולכן גם נקודת השיגור שהוא מדווח מוזזת. הטיה בהגבהה גורמת למעוף להיראות גבוה יותר, ולכן השחזור עד הקרקע מגיע רחוק מדי.",
+  "The wrong impact point":
+    "נקודת פגיעה שגויה",
+  "Tracing the flight forward has the same problem: the predicted impact point is off the same way.":
+    "לחיזוי המעוף קדימה יש אותה בעיה: נקודת הפגיעה החזויה סוטה באותו אופן.",
+  "Sure of itself, and wrong":
+    "בטוח בעצמו, וטועה",
+  "More measurements make random errors cancel, so the track looks smoother and more certain. A bias does not cancel. The track is smooth, certain and wrong, and nothing in the track itself shows it.":
+    "יותר מדידות גורמות לשגיאות אקראיות להתבטל, ולכן המסלול נראה חלק ובטוח יותר. הטיה לא מתבטלת. המסלול חלק, בטוח וטועה, ושום דבר במסלול עצמו לא מראה את זה.",
+  "Two radars disagree":
+    "שני מכ״מים לא מסכימים",
+  "If two radars watch the same target and one has a bias, each puts it in a slightly different place. The picture can show one target as two, or match the wrong targets together.":
+    "אם שני מכ״מים צופים באותה מטרה ולאחד מהם יש הטיה, כל אחד שם אותה במקום קצת אחר. התמונה יכולה להציג מטרה אחת כשתיים, או לחבר יחד את המטרות הלא נכונות.",
+  "Handing a target over":
+    "העברת מטרה",
+  "When a target is passed to another system, it gets this radar's numbers. A bias sends that system to look in the wrong place.":
+    "כשמטרה מועברת למערכת אחרת, היא מקבלת את המספרים של המכ״ם הזה. הטיה שולחת את המערכת ההיא לחפש במקום הלא נכון.",
+  "How we catch it: known launch sites":
+    "איך תופסים אותה: אתרי שיגור ידועים",
+  "A biased track looks normal, so the radar cannot find its own bias. We find it with launches from sites whose position we know exactly: we compare the known site with the launch point the radar reports. The difference is the miss.":
+    "מסלול מוטה נראה רגיל, ולכן המכ״ם לא יכול למצוא את ההטיה של עצמו. אנחנו מוצאים אותה בעזרת שיגורים מאתרים שמיקומם ידוע לנו בדיוק: משווים את האתר הידוע לנקודת השיגור שהמכ״ם מדווח. ההפרש הוא ההחטאה.",
+  "One site is not enough: the miss of one site cannot tell which bias caused it. Several sites, near and far, show a pattern:":
+    "אתר אחד לא מספיק: ההחטאה של אתר אחד לא מגלה איזו הטיה גרמה לה. כמה אתרים, קרובים ורחוקים, מראים דפוס:",
+  "sideways, growing with distance":
+    "הצידה, וגדלה עם המרחק",
+  ": bearing bias.":
+    ": הטיה באזימוט.",
+  "toward or away from the radar, the same near and far":
+    "אל המכ״ם או ממנו, אותו דבר בקרוב וברחוק",
+  ": range bias.":
+    ": הטיה בטווח.",
+  "toward or away from the radar, growing with distance":
+    "אל המכ״ם או ממנו, וגדלה עם המרחק",
+  ": elevation bias.":
+    ": הטיה בהגבהה.",
+  "Then we correct it, and check on the next launches that the misses have shrunk to only the random error.":
+    "ואז מתקנים אותה, ובודקים בשיגורים הבאים שההחטאות הצטמקו לשגיאה האקראית בלבד.",
+  "the slides →":
+    "המצגת ←",
+  "bearing error":
+    "שגיאת אזימוט",
+  "elevation error":
+    "שגיאת הגבהה",
+  "measurements averaged":
+    "מדידות שמוצעו",
+  "Looking north or south, the elevation is off by up to {}°. Looking east or west at {}° elevation, the bearing is off by up to {}°, and at the horizon by nothing.":
+    "כשמסתכלים צפונה או דרומה, ההגבהה סוטה עד {}°. כשמסתכלים מזרחה או מערבה בהגבהה של {}°, האזימוט סוטה עד {}°, ובאופק בכלל לא.",
+  "farther away":
+    "רחוק יותר",
+  "closer":
+    "קרוב יותר",
+  "from here: sure of itself, and wrong":
+    "מכאן: בטוח בעצמו, וטועה",
+  "seconds of tracking":
+    "שניות של מעקב",
+  "{} of {} right.":
+    "{} מתוך {} נכונות.",
+  "How a tiny error, the same on every measurement, moves the launch points a radar reports, where it comes from, and how we find it.":
+    "איך טעות זעירה, שזהה בכל מדידה, מזיזה את נקודות השיגור שהמכ״ם מדווח, מאיפה היא מגיעה, ואיך מוצאים אותה.",
+  "Start →":
+    "להתחיל ←",
+  "Use the buttons at the bottom, the arrow keys, or swipe.":
+    "השתמשו בכפתורים למטה, במקשי החצים, או החליקו.",
+  "real flight":
+    "המעוף האמיתי",
+  "what the radar reports":
+    "מה שהמכ״ם מדווח",
+  "A small angle becomes metres":
+    "זווית קטנה הופכת למטרים",
+  "The radar measures a distance and two angles: bearing (direction) and elevation (up and down). The position is worked out from them, so an angle error moves the point by about distance × angle, across the beam.":
+    "המכ״ם מודד מרחק ושתי זוויות: אזימוט (כיוון) והגבהה (למעלה ולמטה). המיקום מחושב מהם, ולכן שגיאת זווית מזיזה את הנקודה בערך במרחק × זווית, לרוחב האלומה.",
+  "0.1° ≈ 1.7 m for every km":
+    "0.1° ≈ 1.7 m על כל km",
+  "Distance to the target":
+    "מרחק למטרה",
+  "Target elevation":
+    "הגבהת המטרה",
+  "Sideways miss (bearing)":
+    "החטאה הצידה (אזימוט)",
+  "Up or down miss (elevation)":
+    "החטאה למעלה או למטה (הגבהה)",
+  "Seen from above":
+    "מבט מלמעלה",
+  "Seen from the side":
+    "מבט מהצד",
+  "The angles are drawn 20 times larger so you can see them. The numbers are true.":
+    "הזוויות מצוירות גדולות פי 20 כדי שאפשר יהיה לראות אותן. המספרים אמיתיים.",
+  "Random error averages out. Bias does not.":
+    "שגיאה אקראית מתמצעת. הטיה לא.",
+  "Random error scatters each measurement around a centre. A bias moves the centre itself. Averaging many measurements shrinks the scatter, but the average lands on the biased centre, not on the truth.":
+    "שגיאה אקראית מפזרת כל מדידה סביב מרכז. הטיה מזיזה את המרכז עצמו. מיצוע של הרבה מדידות מקטין את הפיזור, אבל הממוצע נוחת על המרכז המוטה, לא על האמת.",
+  "Measurements averaged":
+    "מדידות שמוצעו",
+  "The average misses the truth by":
+    "הממוצע מחטיא את האמת ב־",
+  "The bias part, which never shrinks":
+    "החלק של ההטיה, שאף פעם לא קטן",
+  "Where the measurements land. Cross: the truth. Ring: the biased centre. Diamond: their average.":
+    "איפה המדידות נוחתות. צלב: האמת. טבעת: המרכז המוטה. מעוין: הממוצע שלהן.",
+  "How far the average is from the truth, as more measurements are averaged. Dashed: what it would be with random error only.":
+    "כמה רחוק הממוצע מהאמת, ככל שממצעים יותר מדידות. מקווקו: מה שהיה עם שגיאה אקראית בלבד.",
+  "How much the base leans":
+    "כמה הבסיס נוטה",
+  "The error in each direction the radar looks.":
+    "השגיאה בכל כיוון שהמכ״ם מסתכל אליו.",
+  "Blue: elevation error.":
+    "כחול: שגיאת הגבהה.",
+  "Orange: bearing error.":
+    "כתום: שגיאת אזימוט.",
+  "Range bias, and what changes a bias":
+    "הטיה בטווח, ומה משנה הטיה",
+  "Bearing bias turns the whole picture":
+    "הטיה באזימוט מסובבת את כל התמונה",
+  "A bearing bias turns every measurement around the radar. The flight keeps its exact shape and still looks perfectly normal, so nothing in the track gives it away. The miss grows with the distance from the radar.":
+    "הטיה באזימוט מסובבת כל מדידה סביב המכ״ם. המעוף שומר בדיוק על הצורה שלו ונראה רגיל לגמרי, ולכן שום דבר במסלול לא מסגיר אותה. ההחטאה גדלה עם המרחק מהמכ״ם.",
+  "radar near the impact point":
+    "מכ״ם ליד נקודת הפגיעה",
+  "radar near the launch point":
+    "מכ״ם ליד נקודת השיגור",
+  "radar to the side":
+    "מכ״ם בצד",
+  "The launch point moves":
+    "נקודת השיגור זזה",
+  "The impact point moves":
+    "נקודת הפגיעה זזה",
+  "The flight is 20 km long. The turn is drawn 20 times larger; the numbers are true.":
+    "אורך המעוף 20 km. הסיבוב מצויר גדול פי 20; המספרים אמיתיים.",
+  "Seen from above. White: the real ground track. Orange: what the radar reports. Triangle: launch point. Ring: impact point.":
+    "מבט מלמעלה. לבן: המסלול האמיתי על הקרקע. כתום: מה שהמכ״ם מדווח. משולש: נקודת שיגור. טבעת: נקודת פגיעה.",
+  "Elevation bias lifts the flight":
+    "הטיה בהגבהה מרימה את המעוף",
+  "An elevation bias makes every point look higher (or lower) by about distance × angle. Near the ground the flight is shallow, so a small height error becomes a long shift along the ground: about height error ÷ the slope of the flight.":
+    "הטיה בהגבהה גורמת לכל נקודה להיראות גבוהה (או נמוכה) יותר בערך במרחק × זווית. ליד הקרקע המעוף שטוח, ולכן שגיאת גובה קטנה הופכת להזזה ארוכה לאורך הקרקע: בערך שגיאת הגובה ÷ שיפוע המעוף.",
+  "Launch angle":
+    "זווית שיגור",
+  "Height error near the launch point":
+    "שגיאת גובה ליד נקודת השיגור",
+  "The launch point moves along the ground":
+    "נקודת השיגור זזה לאורך הקרקע",
+  "The radar is 2 km past the impact point, 22 km from the launch point. The tilt is drawn 20 times larger; the numbers are true.":
+    "המכ״ם נמצא 2 km מעבר לנקודת הפגיעה, 22 km מנקודת השיגור. ההטיה מצוירת גדולה פי 20; המספרים אמיתיים.",
+  "Seen from the side. White: the real flight. Orange: what the radar reports, traced down to the ground (dotted).":
+    "מבט מהצד. לבן: המעוף האמיתי. כתום: מה שהמכ״ם מדווח, משוחזר עד הקרקע (מנוקד).",
+  "Every new measurement makes the tracker more certain: the zone where it thinks the launch point is keeps shrinking. With a bias, the real error stops shrinking at distance × bias. From then on the tracker is sure of itself, and wrong.":
+    "כל מדידה חדשה הופכת את העוקב לבטוח יותר: האזור שבו הוא חושב שנקודת השיגור נמצאת ממשיך להצטמק. עם הטיה, השגיאה האמיתית מפסיקה להצטמק במרחק × הטיה. מכאן והלאה העוקב בטוח בעצמו, וטועה.",
+  "Launch point 22 km from the radar, two measurements a second. A simplified picture, not a real tracker.":
+    "נקודת שיגור 22 km מהמכ״ם, שתי מדידות בשנייה. תמונה מפושטת, לא עוקב אמיתי.",
+  "Red: the real launch-point error.":
+    "אדום: השגיאה האמיתית בנקודת השיגור.",
+  "Blue: the zone the tracker believes in.":
+    "כחול: האזור שהעוקב מאמין בו.",
+  "Orange dashed: the bias floor.":
+    "כתום מקווקו: רצפת ההטיה.",
+  "Quick check":
+    "בדיקה מהירה",
+  "Tap an answer.":
+    "הקישו על תשובה.",
+  "A bearing bias of 0.1°, a launch site 30 km away. About how far off is the launch point the radar reports?":
+    "הטיה של 0.1° באזימוט, אתר שיגור במרחק 30 km. בערך כמה רחוק מהאמת נקודת השיגור שהמכ״ם מדווח?",
+  "30 km × 1.7 m per km ≈ 52 m.":
+    "30 km × 1.7 m לכל km ≈ 52 m.",
+  "The same elevation bias, three launch angles. Whose launch point moves furthest along the ground?":
+    "אותה הטיה בהגבהה, שלוש זוויות שיגור. נקודת השיגור של מי זזה הכי רחוק לאורך הקרקע?",
+  "steep, 70°":
+    "תלול, 70°",
+  "medium, 45°":
+    "בינוני, 45°",
+  "flat, 20°":
+    "שטוח, 20°",
+  "A flat flight turns a small height error into a long shift along the ground.":
+    "מעוף שטוח הופך שגיאת גובה קטנה להזזה ארוכה לאורך הקרקע.",
+  "The tracker averages 200 measurements. What happens to a bias?":
+    "העוקב ממצע 200 מדידות. מה קורה להטיה?",
+  "it shrinks a lot":
+    "היא קטנה הרבה",
+  "it shrinks a little":
+    "היא קטנה קצת",
+  "it stays the same":
+    "היא נשארת אותו דבר",
+  "Averaging only cancels errors that change from one measurement to the next. A bias is the same on all of them.":
+    "מיצוע מבטל רק שגיאות שמשתנות ממדידה למדידה. הטיה זהה בכולן.",
+  "At the known sites, the misses point sideways and grow with distance. Which bias is it?":
+    "באתרים הידועים, ההחטאות פונות הצידה וגדלות עם המרחק. איזו הטיה זו?",
+  "bearing":
+    "אזימוט",
+  "elevation":
+    "הגבהה",
+  "A bearing bias turns the picture around the radar, so far sites move sideways the most.":
+    "הטיה באזימוט מסובבת את התמונה סביב המכ״ם, ולכן אתרים רחוקים זזים הצידה הכי הרבה.",
+  "The misses point away from the radar, about the same size near and far. Which bias is it?":
+    "ההחטאות פונות הרחק מהמכ״ם, בערך באותו גודל בקרוב וברחוק. איזו הטיה זו?",
+  "A range bias adds the same metres to every distance.":
+    "הטיה בטווח מוסיפה אותם מטרים לכל מרחק.",
+  "What to remember":
+    "מה לזכור",
+  "Distance multiplies an angle error":
+    "המרחק מכפיל שגיאת זווית",
+  "Miss ≈ distance × angle. 0.1° costs about 1.7 m for every km.":
+    "החטאה ≈ מרחק × זווית. 0.1° עולה בערך 1.7 m על כל km.",
+  "Bearing bias turns the picture":
+    "הטיה באזימוט מסובבת את התמונה",
+  "Everything turns around the radar. The track still looks normal.":
+    "הכול מסתובב סביב המכ״ם. המסלול עדיין נראה רגיל.",
+  "Elevation bias lifts it":
+    "הטיה בהגבהה מרימה אותה",
+  "Heights are off by distance × angle, and a shallow flight turns that into a long shift along the ground.":
+    "הגבהים סוטים במרחק × זווית, ומעוף שטוח הופך את זה להזזה ארוכה לאורך הקרקע.",
+  "Range bias is the same everywhere":
+    "הטיה בטווח זהה בכל מקום",
+  "The same metres near and far, along the line to the radar.":
+    "אותם מטרים בקרוב וברחוק, לאורך הקו אל המכ״ם.",
+  "Averaging does not remove it":
+    "מיצוע לא מסלק אותה",
+  "Random error shrinks; a bias stays, and the tracker becomes sure of a wrong answer.":
+    "שגיאה אקראית קטנה; הטיה נשארת, והעוקב נעשה בטוח בתשובה שגויה.",
+  "Known launch sites find it":
+    "אתרי שיגור ידועים מוצאים אותה",
+  "Compare known sites with the launch points the radar reports, read the pattern, correct, and check again.":
+    "משווים אתרים ידועים לנקודות השיגור שהמכ״ם מדווח, קוראים את הדפוס, מתקנים, ובודקים שוב.",
+  "Simplified physics throughout: flat ground, no air drag. The numbers are examples, not the performance of any real radar.":
+    "פיזיקה מפושטת לאורך כל הדרך: קרקע שטוחה, בלי גרר אוויר. המספרים הם דוגמאות, לא הביצועים של מכ״ם אמיתי כלשהו.",
+  "← back":
+    "→ אחורה",
+  "next →":
+    "הבא ←",
+  "Title":
+    "פתיחה",
+  "Angles become metres":
+    "זוויות הופכות למטרים",
+  "Random error and bias":
+    "שגיאה אקראית והטיה",
+  "Where it comes from: bearing":
+    "מאיפה היא מגיעה: אזימוט",
+  "Where it comes from: elevation":
+    "מאיפה היא מגיעה: הגבהה",
+  "Range, and changes over time":
+    "טווח, ושינויים לאורך זמן",
+  "How we catch it":
+    "איך תופסים אותה",
+  "The impact point moves along the ground":
+    "נקודת הפגיעה זזה לאורך הקרקע",
+  "Close-up of the launch point":
+    "תקריב של נקודת השיגור",
+  "Close-up of the impact point":
+    "תקריב של נקודת הפגיעה",
+  "The close-ups are true scale, not enlarged: what you see is the real tilt.":
+    "התקריבים בקנה מידה אמיתי, לא מוגדלים: מה שרואים הוא ההטיה האמיתית.",
+  "the whole flight":
+    "כל המעוף",
+  "close-ups":
+    "תקריבים",
 };
 
 // ---------- the code ----------

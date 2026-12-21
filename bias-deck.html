@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"> <!-- keeps the website out of search engines -->
+<title>Radar bias</title>
+<!-- slides in Marshall Bruner's look: his colours, Computer Modern headings, Fira Code text -->
+<link rel="stylesheet" href="lib/katex.css">
+<link rel="stylesheet" href="lib/fira-code.css">
+<style>
+  :root { --bg: #183340; --panel: #1c3b49; --blue: #58C4DD; --red: #FC6255; --green: #83C167; --orange: #FF862F; --yellow: #F4E409; --grey: #a9b8bf; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: #fff; font: 15px/1.6 "Fira Code", Consolas, monospace; display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 18px; border-bottom: 1px solid #ffffff1f; }
+  header h1 { margin: 0; font: 400 24px KaTeX_Main, "Times New Roman", serif; }
+  .pill { color: inherit; text-decoration: none; border: 1.5px solid #ffffff70; border-radius: 999px; padding: 3px 12px; font-size: 12px; background: none; cursor: pointer; font-family: inherit; }
+  .pill:hover { border-color: #fff; }
+  .pill.on { border-color: var(--yellow); background: #F4E40922; }
+  #deck { flex: 1; overflow-y: auto; padding: 18px 4vw 24px; }
+  .slide { display: none; max-width: 1200px; margin: 0 auto; }
+  .slide.on { display: block; }
+  h2 { margin: 0 0 6px; font: 400 clamp(26px, 3vw, 36px)/1.15 KaTeX_Main, "Times New Roman", serif; }
+  h3 { margin: 14px 0 6px; font: 400 21px KaTeX_Main, serif; color: var(--c); }
+  .lede { color: var(--grey); max-width: 90ch; margin: 0 0 14px; }
+  .split { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px 28px; align-items: start; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; align-items: start; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  @media (max-width: 860px) { .split, .two { grid-template-columns: minmax(0, 1fr); } }
+  .card { --c: var(--orange); border: 1.5px solid var(--c); border-radius: 12px; padding: 10px 14px; }
+  .card b { display: block; color: var(--c); font-weight: 400; font-size: 16px; margin-bottom: 4px; }
+  .card p { margin: 0 0 6px; } .card p:last-child { margin: 0; }
+  .rule { border: 2px solid var(--yellow); border-radius: 12px; padding: 10px 14px; color: var(--yellow); font-size: 17px; }
+  .rule small { display: block; color: var(--grey); font-size: 13px; }
+  .rng { display: block; margin: 8px 0; }
+  .rng span { display: flex; justify-content: space-between; gap: 10px; }
+  .rng output { color: var(--yellow); white-space: nowrap; }
+  .rng input { width: 100%; accent-color: var(--c, var(--orange)); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { border: 2px solid var(--green); border-radius: 14px; padding: 6px 10px; }
+  .stat .l { font-size: 12px; color: #dfe; } .stat .v { font-size: 20px; }
+  .note { font-size: 12.5px; color: var(--grey); }
+  figure { margin: 0; } figcaption { font-size: 12.5px; color: var(--grey); }
+  svg { width: 100%; display: block; }
+  svg text { fill: #fff; font: 13px "Fira Code", monospace; }
+  svg .lab { font: 15px KaTeX_Main, serif; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .go a, .start { color: var(--yellow); text-decoration: none; border: 1.5px solid var(--yellow); border-radius: 999px; padding: 4px 14px; background: none; font: inherit; cursor: pointer; }
+  .go a:hover, .start:hover { background: #F4E40922; }
+  /* the title slide */
+  .cover h2 { font-size: clamp(40px, 6vw, 72px); }
+  .cover .lede { font-size: 18px; color: #fff; max-width: 46ch; }
+  /* quiz */
+  .quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .q { border: 1.5px solid #ffffff50; border-radius: 12px; padding: 10px 14px; }
+  .q > p { margin: 0 0 8px; }
+  .q button { font: inherit; color: #fff; background: none; border: 1.5px solid #ffffff70; border-radius: 999px; padding: 3px 12px; margin: 0 6px 6px 0; cursor: pointer; }
+  .q button.right { border-color: var(--green); background: #83C16733; }
+  .q button.wrong { border-color: var(--red); text-decoration: line-through; }
+  .q .why { color: var(--grey); font-size: 13.5px; margin: 6px 0 0; }
+  /* the bar at the bottom */
+  nav.bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 18px; border-top: 1px solid #ffffff1f; }
+  #prog { position: absolute; top: -2px; left: 0; height: 3px; background: var(--yellow); transition: width .3s; }
+  #where { flex: 1; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  nav.bar button { font: inherit; color: #fff; background: none; border: 1.5px solid #ffffff70; border-radius: 999px; padding: 4px 16px; cursor: pointer; }
+  nav.bar button:disabled { opacity: .35; cursor: default; }
+  nav.bar #next { border-color: var(--yellow); color: var(--yellow); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Radar bias</h1>
+  <a class="pill" href="operator.html">← operator skills</a>
+  <a class="pill" href="playground.html#bias">playground</a>
+</header>
+
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover" data-name="Title">
+  <div class="two">
+    <div>
+      <h2>Radar bias</h2>
+      <p class="lede">How a tiny error, the same on every measurement, moves the launch points a radar reports, where it comes from, and how we find it.</p>
+      <button class="start" data-go="1">Start →</button>
+      <p class="note">Use the buttons at the bottom, the arrow keys, or swipe.</p>
+    </div>
+    <svg viewBox="0 0 520 320" role="img" aria-label="A radar watches a flight; the flight it reports is turned a little from the real one">
+      <line x1="0" y1="290" x2="520" y2="290" stroke="#ffffff60"/>
+      <path id="arcT" d="M60 290Q250 -40 440 290" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <g transform="translate(-26 0)"><path d="M60 290Q250 -40 440 290" fill="none" stroke="#FF862F" stroke-width="2.5" stroke-dasharray="9 7"/>
+        <circle r="7" fill="#FF862F"><animateMotion dur="6s" repeatCount="indefinite" path="M60 290Q250 -40 440 290"/></circle></g>
+      <circle r="7" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" path="M60 290Q250 -40 440 290"/></circle>
+      <rect x="466" y="262" width="28" height="28" rx="3" fill="#58C4DD"/><path d="M470 262L480 236L490 262" fill="none" stroke="#58C4DD" stroke-width="3"/>
+      <text x="480" y="310" text-anchor="middle" style="fill:#58C4DD">radar</text>
+      <text x="250" y="24" text-anchor="middle">real flight</text><text x="150" y="60" text-anchor="middle" style="fill:#FF862F">what the radar reports</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-name="Angles become metres">
+  <h2>A small angle becomes metres</h2>
+  <p class="lede">The radar measures a distance and two angles: bearing (direction) and elevation (up and down). The position is worked out from them, so an angle error moves the point by about distance × angle, across the beam.</p>
+  <div class="split">
+    <div>
+      <div class="rule">0.1° ≈ 1.7 m for every km<small>so 17 m at 10 km, 100 m at 60 km</small></div>
+      <label class="rng"><span>Distance to the target<output id="o2R"></output></span><input type="range" id="s2R" min="5" max="60" step="1" value="40"></label>
+      <label class="rng"><span>Target elevation<output id="o2E"></output></span><input type="range" id="s2E" min="0" max="60" step="1" value="20"></label>
+      <label class="rng"><span>Bearing bias<output id="o2a"></output></span><input type="range" id="s2a" min="-0.5" max="0.5" step="0.01" value="0.2"></label>
+      <label class="rng"><span>Elevation bias<output id="o2e"></output></span><input type="range" id="s2e" min="-0.3" max="0.3" step="0.01" value="0.1"></label>
+      <div class="stats"><div class="stat"><div class="l">Sideways miss (bearing)</div><div class="v" id="v2s"></div></div><div class="stat"><div class="l">Up or down miss (elevation)</div><div class="v" id="v2u"></div></div></div>
+    </div>
+    <div>
+      <div class="two"><figure><svg id="f2a" viewBox="0 0 400 300"></svg><figcaption>Seen from above</figcaption></figure>
+        <figure><svg id="f2b" viewBox="0 0 400 300"></svg><figcaption>Seen from the side</figcaption></figure></div>
+      <p class="note">The angles are drawn 20 times larger so you can see them. The numbers are true.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-name="Random error and bias">
+  <h2>Random error averages out. Bias does not.</h2>
+  <p class="lede">Random error scatters each measurement around a centre. A bias moves the centre itself. Averaging many measurements shrinks the scatter, but the average lands on the biased centre, not on the truth.</p>
+  <div class="split">
+    <div>
+      <label class="rng"><span>Bearing bias<output id="o3a"></output></span><input type="range" id="s3a" min="-0.3" max="0.3" step="0.01" value="0.2"></label>
+      <label class="rng"><span>Elevation bias<output id="o3e"></output></span><input type="range" id="s3e" min="-0.3" max="0.3" step="0.01" value="-0.1"></label>
+      <label class="rng" style="--c:var(--blue)"><span>Random error<output id="o3s"></output></span><input type="range" id="s3s" min="0.02" max="0.3" step="0.01" value="0.1"></label>
+      <label class="rng" style="--c:var(--blue)"><span>Measurements averaged<output id="o3n"></output></span><input type="range" id="s3n" min="0" max="60" step="1" value="30"></label>
+      <div class="stats"><div class="stat"><div class="l">The average misses the truth by</div><div class="v" id="v3m"></div></div><div class="stat"><div class="l">The bias part, which never shrinks</div><div class="v" id="v3b"></div></div></div>
+    </div>
+    <div class="two">
+      <figure><svg id="f3a" viewBox="0 0 360 360"></svg><figcaption>Where the measurements land. Cross: the truth. Ring: the biased centre. Diamond: their average.</figcaption></figure>
+      <figure><svg id="f3b" viewBox="0 0 400 300"></svg><figcaption>How far the average is from the truth, as more measurements are averaged. Dashed: what it would be with random error only.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-name="Where it comes from: bearing">
+  <h2>Where bias comes from</h2>
+  <p class="lede">A bias is a mistake that is the same on every measurement. It never comes from the target: it comes from the radar itself, from where it stands, and from the air. Most biases are tiny, a tenth of a degree or a few metres, but far away a tiny angle becomes a big miss.</p>
+  <div class="two">
+    <div>
+      <h3 style="--c:var(--orange)">Bearing (direction)</h3>
+      <div class="grid" style="grid-template-columns: minmax(0, 1fr)">
+        <div class="card"><b>North set slightly wrong</b><p>Every bearing is measured from north. If the radar's north was set a little off when it was put up, every bearing is off by the same amount, and the whole picture turns around the radar.</p></div>
+        <div class="card"><b>Antenna turned on its mount</b><p>If the antenna sits slightly turned on the base it was lined up with, it adds the same turn to every bearing.</p></div>
+        <div class="card"><b>Timing of a turning antenna</b><p>A turning antenna reports where it was pointing when the echo came back. If that angle is read a little late or early, every bearing shifts.</p></div>
+      </div>
+    </div>
+    <div>
+      <figure>
+        <svg viewBox="0 0 520 300" role="img" aria-label="The radar's north is turned a little from true north, so a target is shown turned by the same angle">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+                <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF862F"/></marker></defs>
+          <circle cx="200" cy="260" r="7" fill="#58C4DD"/><text x="200" y="288" text-anchor="middle" style="fill:#58C4DD">radar</text>
+          <line x1="200" y1="260" x2="200" y2="40" stroke="#fff" stroke-width="2" marker-end="url(#a1)"/><text x="210" y="40">true north</text>
+          <line x1="200" y1="260" x2="160" y2="54" stroke="#FF862F" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#a2)"/><text x="152" y="50" text-anchor="end" style="fill:#FF862F">the radar's north</text>
+          <line x1="200" y1="260" x2="476" y2="143" stroke="#ffffff50"/><line x1="200" y1="260" x2="493" y2="198" stroke="#FF862F80" stroke-dasharray="5 5"/>
+          <path d="M476 133L485 149L467 149Z" fill="#fff"/><text x="476" y="124" text-anchor="middle">real target</text>
+          <circle cx="493" cy="198" r="7" fill="none" stroke="#FF862F" stroke-width="2"/><text x="505" y="228" text-anchor="end" style="fill:#FF862F">where it is shown</text>
+        </svg>
+        <figcaption>The radar measures every bearing from its own north. If that north is turned, everything it shows is turned by the same angle. (The angle is drawn much larger than in real life.)</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 4b -->
+<section class="slide" data-name="Where it comes from: elevation">
+  <h2 style="color:var(--blue)">Elevation (up and down)</h2>
+  <div class="grid">
+<div class="card" style="--c:var(--blue)"><b>The air bends the beam</b><p>The air gets thinner with height, so the beam curves slightly down. Targets look a little higher than they are, most of all near the horizon. Radars correct for an average air; on days the air is different, some error is left.</p></div>
+        <div class="card" style="--c:var(--blue)"><b>Echoes off the ground</b><p>At low angles part of the echo bounces off the ground and arrives together with the direct echo. The mix pulls the elevation reading.</p></div>
+        <div class="card" style="--c:var(--blue)"><b>Antenna tilt</b><p>The up and down angle is measured from how far the antenna leans back. If that lean is not known exactly, every elevation is off.</p></div>
+        </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-name="A radar that is not level">
+  <h2>A radar that is not level</h2>
+  <p class="lede">If the base leans a little, say toward north: looking north or south the elevation is off; looking east or west the bearing is off, more so the higher the target. The same lean gives a different error in every direction.</p>
+  <div class="split">
+    <div>
+      <label class="rng" style="--c:var(--yellow)"><span>How much the base leans<output id="o5t"></output></span><input type="range" id="s5t" min="0" max="0.3" step="0.01" value="0.2"></label>
+      <label class="rng"><span>Target elevation<output id="o5E"></output></span><input type="range" id="s5E" min="0" max="60" step="1" value="30"></label>
+      <p class="note" id="t5"></p>
+    </div>
+    <figure><svg id="f5" viewBox="0 0 600 280"></svg><figcaption>The error in each direction the radar looks. <span style="color:#58C4DD">Blue: elevation error.</span> <span style="color:#FF862F">Orange: bearing error.</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-name="Range, and changes over time">
+  <h2>Range bias, and what changes a bias</h2>
+  <div class="two">
+    <div>
+      <h3 style="--c:var(--red)">Range (distance)</h3>
+      <div class="grid" style="grid-template-columns: minmax(0, 1fr)">
+        <div class="card" style="--c:var(--red)"><b>Delays in cables and electronics</b><p>Distance comes from the echo's travel time. Every metre of cable and every part in the receiver adds a little delay. If it is not measured and taken off, every distance comes out too long.</p></div>
+        <div class="card" style="--c:var(--red)"><b>The clock</b><p>If the moment the pulse leaves is recorded slightly wrong, every distance shifts by the same amount.</p></div>
+      </div>
+      <p class="note">A range bias is different: the same number of metres near and far, always along the line to the radar.</p>
+    </div>
+    <div>
+      <h3 style="--c:var(--green)">What changes a bias over time</h3>
+      <div class="grid" style="grid-template-columns: minmax(0, 1fr)">
+        <div class="card" style="--c:var(--green)"><b>Moving the radar</b><p>A new place means a new north, a new level and a new position. Everything set up before has to be checked again.</p></div>
+        <div class="card" style="--c:var(--green)"><b>Sun and heat</b><p>Heat bends the antenna and its stand a little during the day, so a bias can change between morning and afternoon.</p></div>
+        <div class="card" style="--c:var(--green)"><b>Replacing parts</b><p>A new cable or a new circuit card can change the delays, and with them the range bias.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-name="Bearing bias turns the picture">
+  <h2>Bearing bias turns the whole picture</h2>
+  <p class="lede">A bearing bias turns every measurement around the radar. The flight keeps its exact shape and still looks perfectly normal, so nothing in the track gives it away. The miss grows with the distance from the radar.</p>
+  <div class="split">
+    <div>
+      <div class="seg" id="g7"><button class="pill on" data-v="ip">radar near the impact point</button><button class="pill" data-v="lp">radar near the launch point</button><button class="pill" data-v="side">radar to the side</button></div>
+      <label class="rng"><span>Bearing bias<output id="o7a"></output></span><input type="range" id="s7a" min="-0.5" max="0.5" step="0.01" value="0.2"></label>
+      <div class="stats"><div class="stat"><div class="l">The launch point moves</div><div class="v" id="v7l"></div></div><div class="stat"><div class="l">The impact point moves</div><div class="v" id="v7i"></div></div></div>
+      <p class="note">The flight is 20 km long. The turn is drawn 20 times larger; the numbers are true.</p>
+    </div>
+    <figure><svg id="f7" viewBox="0 0 600 340"></svg><figcaption>Seen from above. White: the real ground track. Orange: what the radar reports. Triangle: launch point. Ring: impact point.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-name="Elevation bias lifts the flight">
+  <h2>Elevation bias lifts the flight</h2>
+  <p class="lede">An elevation bias makes every point look higher (or lower) by about distance × angle. Near the ground the flight is shallow, so a small height error becomes a long shift along the ground: about height error ÷ the slope of the flight.</p>
+  <div class="split">
+    <div>
+      <label class="rng"><span>Elevation bias<output id="o8e"></output></span><input type="range" id="s8e" min="-0.3" max="0.3" step="0.01" value="0.1"></label>
+      <label class="rng" style="--c:var(--blue)"><span>Launch angle<output id="o8g"></output></span><input type="range" id="s8g" min="20" max="70" step="1" value="45"></label>
+      <div class="stats"><div class="stat"><div class="l">Height error near the launch point</div><div class="v" id="v8h"></div></div><div class="stat"><div class="l">The launch point moves along the ground</div><div class="v" id="v8l"></div></div><div class="stat"><div class="l">The impact point moves along the ground</div><div class="v" id="v8i"></div></div></div>
+      <p class="note">The radar is 2 km past the impact point, 22 km from the launch point. The tilt is drawn 20 times larger; the numbers are true.</p>
+    </div>
+    <div>
+      <div class="seg" id="g8"><button class="pill on" data-v="whole">the whole flight</button><button class="pill" data-v="close">close-ups</button></div>
+      <figure id="w8"><svg id="f8" viewBox="0 0 600 300"></svg><figcaption>Seen from the side. White: the real flight. Orange: what the radar reports, traced down to the ground (dotted).</figcaption></figure>
+      <div class="two" id="c8" hidden>
+        <figure><svg id="f8l" viewBox="0 0 300 200"></svg><figcaption>Close-up of the launch point</figcaption></figure>
+        <figure><svg id="f8i" viewBox="0 0 300 200"></svg><figcaption>Close-up of the impact point</figcaption></figure>
+      </div>
+      <p class="note" id="n8" hidden>The close-ups are true scale, not enlarged: what you see is the real tilt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-name="Sure of itself, and wrong">
+  <h2>Sure of itself, and wrong</h2>
+  <p class="lede">Every new measurement makes the tracker more certain: the zone where it thinks the launch point is keeps shrinking. With a bias, the real error stops shrinking at distance × bias. From then on the tracker is sure of itself, and wrong.</p>
+  <div class="split">
+    <div>
+      <label class="rng"><span>Bearing bias<output id="o9a"></output></span><input type="range" id="s9a" min="0" max="0.3" step="0.01" value="0.1"></label>
+      <label class="rng" style="--c:var(--blue)"><span>Random error<output id="o9s"></output></span><input type="range" id="s9s" min="0.02" max="0.3" step="0.01" value="0.1"></label>
+      <p class="note">Launch point 22 km from the radar, two measurements a second. A simplified picture, not a real tracker.</p>
+    </div>
+    <figure><svg id="f9" viewBox="0 0 600 320"></svg><figcaption><span style="color:#FC6255">Red: the real launch-point error.</span> <span style="color:#58C4DD">Blue: the zone the tracker believes in.</span> <span style="color:#FF862F">Orange dashed: the bias floor.</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-name="What goes wrong">
+  <h2>What goes wrong</h2>
+  <p class="lede">A bias moves every measurement the same way. On the screen nothing looks wrong: the tracks are smooth and believable. That is what makes it dangerous.</p>
+  <div class="grid">
+    <div class="card"><b>The wrong launch point</b><p>The radar traces a flight back to where it started. With a bias the whole flight is shifted, so the launch point it reports is shifted too. An elevation bias makes the flight look higher, so tracing it back down to the ground ends too far out.</p></div>
+    <div class="card"><b>The wrong impact point</b><p>Tracing the flight forward has the same problem: the predicted impact point is off the same way.</p></div>
+    <div class="card"><b>Sure of itself, and wrong</b><p>More measurements make random errors cancel, so the track looks smoother and more certain. A bias does not cancel. The track is smooth, certain and wrong, and nothing in the track itself shows it.</p></div>
+    <div class="card"><b>Two radars disagree</b><p>If two radars watch the same target and one has a bias, each puts it in a slightly different place. The picture can show one target as two, or match the wrong targets together.</p></div>
+    <div class="card"><b>Handing a target over</b><p>When a target is passed to another system, it gets this radar's numbers. A bias sends that system to look in the wrong place.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-name="How we catch it">
+  <h2>How we catch it: known launch sites</h2>
+  <div class="card" style="--c:var(--green)">
+    <p>A biased track looks normal, so the radar cannot find its own bias. We find it with launches from sites whose position we know exactly: we compare the known site with the launch point the radar reports. The difference is the miss.</p>
+    <p>One site is not enough: the miss of one site cannot tell which bias caused it. Several sites, near and far, show a pattern:</p>
+    <p><span style="color:var(--orange)">sideways, growing with distance</span>: bearing bias.<br>
+       <span style="color:var(--blue)">toward or away from the radar, the same near and far</span>: range bias.<br>
+       <span style="color:var(--blue)">toward or away from the radar, growing with distance</span>: elevation bias.</p>
+    <p>Then we correct it, and check on the next launches that the misses have shrunk to only the random error.</p>
+    <div class="go"><a href="playground.html#bias">see what a bias does →</a><a href="playground.html#find">find a hidden bias →</a></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-name="Quick check">
+  <h2>Quick check</h2>
+  <p class="lede">Tap an answer. <span id="score"></span></p>
+  <div class="quiz">
+    <div class="q" data-a="b"><p>A bearing bias of 0.1°, a launch site 30 km away. About how far off is the launch point the radar reports?</p>
+      <button data-k="a">5 m</button><button data-k="b">50 m</button><button data-k="c">500 m</button>
+      <p class="why" hidden>30 km × 1.7 m per km ≈ 52 m.</p></div>
+    <div class="q" data-a="c"><p>The same elevation bias, three launch angles. Whose launch point moves furthest along the ground?</p>
+      <button data-k="a">steep, 70°</button><button data-k="b">medium, 45°</button><button data-k="c">flat, 20°</button>
+      <p class="why" hidden>A flat flight turns a small height error into a long shift along the ground.</p></div>
+    <div class="q" data-a="c"><p>The tracker averages 200 measurements. What happens to a bias?</p>
+      <button data-k="a">it shrinks a lot</button><button data-k="b">it shrinks a little</button><button data-k="c">it stays the same</button>
+      <p class="why" hidden>Averaging only cancels errors that change from one measurement to the next. A bias is the same on all of them.</p></div>
+    <div class="q" data-a="b"><p>At the known sites, the misses point sideways and grow with distance. Which bias is it?</p>
+      <button data-k="a">range</button><button data-k="b">bearing</button><button data-k="c">elevation</button>
+      <p class="why" hidden>A bearing bias turns the picture around the radar, so far sites move sideways the most.</p></div>
+    <div class="q" data-a="a"><p>The misses point away from the radar, about the same size near and far. Which bias is it?</p>
+      <button data-k="a">range</button><button data-k="b">bearing</button><button data-k="c">elevation</button>
+      <p class="why" hidden>A range bias adds the same metres to every distance.</p></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-name="What to remember">
+  <h2>What to remember</h2>
+  <div class="grid">
+    <div class="card" style="--c:var(--yellow)"><b>Distance multiplies an angle error</b><p>Miss ≈ distance × angle. 0.1° costs about 1.7 m for every km.</p></div>
+    <div class="card"><b>Bearing bias turns the picture</b><p>Everything turns around the radar. The track still looks normal.</p></div>
+    <div class="card" style="--c:var(--blue)"><b>Elevation bias lifts it</b><p>Heights are off by distance × angle, and a shallow flight turns that into a long shift along the ground.</p></div>
+    <div class="card" style="--c:var(--red)"><b>Range bias is the same everywhere</b><p>The same metres near and far, along the line to the radar.</p></div>
+    <div class="card" style="--c:var(--blue)"><b>Averaging does not remove it</b><p>Random error shrinks; a bias stays, and the tracker becomes sure of a wrong answer.</p></div>
+    <div class="card" style="--c:var(--green)"><b>Known launch sites find it</b><p>Compare known sites with the launch points the radar reports, read the pattern, correct, and check again.</p></div>
+  </div>
+  <p class="note">Simplified physics throughout: flat ground, no air drag. The numbers are examples, not the performance of any real radar.</p>
+</section>
+
+</main>
+
+<nav class="bar">
+  <div id="prog"></div>
+  <button id="prev">← back</button>
+  <span id="where"></span>
+  <button id="next">next →</button>
+</nav>
+
+<script src="tree-data.js"></script> <!-- he.js translates the tree's names too, so it needs them -->
+<script src="he.js"></script> <!-- Hebrew and the language button -->
+<script>
+const $ = s => document.querySelector(s), RAD = Math.PI / 180, G = 9.81, EX = 20;   // EX: angles drawn 20 times larger
+const val = id => +$('#' + id).value;
+const deg = v => (v > 0 ? '+' : '') + v.toFixed(2) + '°';
+const metres = v => (Math.abs(v) >= 1000 ? (v / 1000).toFixed(2) + ' km' : Math.round(v) + ' m');
+function rnd(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const arrowDefs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F4E409"/></marker></defs>`;
+const tri = (x, y, c) => `<path d="M${x} ${y - 8}L${x + 7} ${y + 5}L${x - 7} ${y + 5}Z" fill="${c}"/>`;
+const ring = (x, y, c) => `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+
+// ---------- 2: angles become metres ----------
+function s2() {
+  const R = val('s2R') * 1e3, E = val('s2E') * RAD, a = val('s2a'), e = val('s2e');
+  $('#o2R').textContent = val('s2R') + ' km'; $('#o2E').textContent = val('s2E') + '°'; $('#o2a').textContent = deg(a); $('#o2e').textContent = deg(e);
+  $('#v2s').textContent = metres(Math.abs(R * Math.cos(E) * a * RAD)); $('#v2u').textContent = metres(Math.abs(R * e * RAD));
+  const k = 240 / 60e3;   // pixels per metre
+  // from above: the radar at the bottom, the target 25° right of north
+  let h = arrowDefs, cx = 200, cy = 280, az = 25 * RAD, r = R * Math.cos(E) * k;
+  for (let q = 10e3; q <= 60e3; q += 10e3) h += `<circle cx="${cx}" cy="${cy}" r="${q * k}" fill="none" stroke="#ffffff22"/>`;
+  const p = [cx + r * Math.sin(az), cy - r * Math.cos(az)], q = [cx + r * Math.sin(az + a * RAD * EX), cy - r * Math.cos(az + a * RAD * EX)];
+  h += `<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#ffffff50"/>`;
+  if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 3) h += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#F4E409" stroke-width="2" marker-end="url(#ah)"/>`;
+  h += `<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="none" stroke="#FF862F" stroke-width="2"/>` + tri(p[0], p[1], '#fff');
+  h += `<circle cx="${cx}" cy="${cy}" r="6" fill="#58C4DD"/><text x="${cx + 10}" y="${cy + 4}" style="fill:#58C4DD">${_`radar`}</text>`;
+  $('#f2a').innerHTML = h;
+  // from the side: the radar on the left
+  h = arrowDefs + `<line x1="0" y1="270" x2="400" y2="270" stroke="#ffffff60"/>`;
+  const x0 = 30, y0 = 270, d = R * k * 0.95, s = [x0 + d * Math.cos(E), y0 - d * Math.sin(E)], t = [x0 + d * Math.cos(E + e * RAD * EX), y0 - d * Math.sin(E + e * RAD * EX)];
+  h += `<line x1="${x0}" y1="${y0}" x2="${s[0]}" y2="${s[1]}" stroke="#ffffff50"/>`;
+  if (Math.hypot(t[0] - s[0], t[1] - s[1]) > 3) h += `<line x1="${s[0]}" y1="${s[1]}" x2="${t[0]}" y2="${t[1]}" stroke="#F4E409" stroke-width="2" marker-end="url(#ah)"/>`;
+  h += `<circle cx="${t[0]}" cy="${t[1]}" r="6" fill="none" stroke="#FF862F" stroke-width="2"/>` + tri(s[0], s[1], '#fff');
+  h += `<circle cx="${x0}" cy="${y0}" r="6" fill="#58C4DD"/><text x="${x0}" y="${y0 + 22}" style="fill:#58C4DD">${_`radar`}</text>`;
+  $('#f2b').innerHTML = h;
+}
+
+// ---------- 3: random error and bias ----------
+const P3 = (() => { const r = rnd(7), out = []; for (let i = 0; i < 400; i++) { const a = Math.sqrt(-2 * Math.log(r() + 1e-12)), b = 2 * Math.PI * r(); out.push([a * Math.cos(b), a * Math.sin(b)]); } return out; })();
+function s3() {
+  const ba = val('s3a'), be = val('s3e'), sg = val('s3s'), N = Math.max(1, Math.round(400 ** (val('s3n') / 60)));
+  $('#o3a').textContent = deg(ba); $('#o3e').textContent = deg(be); $('#o3s').textContent = sg.toFixed(2) + '°'; $('#o3n').textContent = N;
+  const pts = P3.map(([x, y]) => [ba + sg * x, be + sg * y]);
+  let ma = 0, me = 0; for (let i = 0; i < N; i++) { ma += pts[i][0]; me += pts[i][1]; } ma /= N; me /= N;
+  $('#v3m').textContent = Math.hypot(ma, me).toFixed(3) + '°'; $('#v3b').textContent = Math.hypot(ba, be).toFixed(3) + '°';
+  // the scatter: ±0.6° both ways, always the same scale
+  const L = 0.6, X = v => 180 + v / L * 150, Y = v => 180 - v / L * 150;
+  let h = '';
+  for (let g = -0.6; g <= 0.6001; g += 0.2) h += `<line x1="${X(g)}" x2="${X(g)}" y1="30" y2="330" stroke="#ffffff${Math.abs(g) < 1e-6 ? '60' : '18'}"/><line y1="${Y(g)}" y2="${Y(g)}" x1="30" x2="330" stroke="#ffffff${Math.abs(g) < 1e-6 ? '60' : '18'}"/>`;
+  h += `<text x="330" y="350" text-anchor="end" style="fill:#a9b8bf">${_`bearing error`} (±0.6°)</text><text x="34" y="24" style="fill:#a9b8bf">${_`elevation error`}</text>`;
+  for (let i = 0; i < N; i++) h += `<circle cx="${X(pts[i][0])}" cy="${Y(pts[i][1])}" r="3" fill="#FC6255" opacity=".6"/>`;
+  h += `<circle cx="${X(ba)}" cy="${Y(be)}" r="10" fill="none" stroke="#FF862F" stroke-width="2"/>`;
+  h += `<path d="M${X(0) - 9} ${Y(0)}H${X(0) + 9}M${X(0)} ${Y(0) - 9}V${Y(0) + 9}" stroke="#fff" stroke-width="2.5"/>`;
+  h += `<path d="M${X(ma)} ${Y(me) - 8}L${X(ma) + 8} ${Y(me)}L${X(ma)} ${Y(me) + 8}L${X(ma) - 8} ${Y(me)}Z" fill="#58C4DD"/>`;
+  $('#f3a').innerHTML = h;
+  // the error of the average against N (log scale), 0..0.6°
+  const XN = n => 50 + Math.log(n) / Math.log(400) * 330, YE = v => 260 - Math.min(v, 0.6) / 0.6 * 230;
+  h = `<path d="M50 30V260H380" fill="none" stroke="#fff" stroke-width="1.5"/>`;
+  for (const n of [1, 10, 100, 400]) h += `<text x="${XN(n)}" y="278" text-anchor="middle">${n}</text>`;
+  for (const v of [0, 0.2, 0.4, 0.6]) h += `<text x="44" y="${YE(v) + 4}" text-anchor="end">${v}°</text>`;
+  h += `<text x="380" y="296" text-anchor="end" style="fill:#a9b8bf">${_`measurements averaged`}</text>`;
+  let d = '', dn = '', sa = 0, se = 0;
+  for (let n = 1; n <= 400; n++) { sa += pts[n - 1][0]; se += pts[n - 1][1]; d += (n > 1 ? 'L' : 'M') + XN(n).toFixed(1) + ' ' + YE(Math.hypot(sa / n, se / n)).toFixed(1); dn += (n > 1 ? 'L' : 'M') + XN(n).toFixed(1) + ' ' + YE(sg * Math.sqrt(2 / n) * 0.886).toFixed(1); }
+  const b = Math.hypot(ba, be);
+  h += `<path d="${dn}" fill="none" stroke="#fff" stroke-dasharray="5 5" opacity=".7"/><line x1="50" x2="380" y1="${YE(b)}" y2="${YE(b)}" stroke="#FF862F" stroke-dasharray="2 5" stroke-width="2"/><path d="${d}" fill="none" stroke="#FC6255" stroke-width="2"/>`;
+  h += `<line x1="${XN(N)}" x2="${XN(N)}" y1="30" y2="260" stroke="#F4E409" stroke-dasharray="3 4"/>`;
+  $('#f3b').innerHTML = h;
+}
+
+// ---------- 5: a radar that is not level ----------
+function s5() {
+  const a = val('s5t'), E = val('s5E');
+  $('#o5t').textContent = a.toFixed(2) + '°'; $('#o5E').textContent = E + '°';
+  const ta = Math.tan(E * RAD), top = Math.max(0.1, a, a * ta) * 1.2;
+  const X = z => 60 + z / 360 * 520, Y = v => 130 - v / top * 100;
+  let h = `<line x1="60" x2="580" y1="130" y2="130" stroke="#ffffff60"/><line x1="60" x2="60" y1="20" y2="240" stroke="#fff"/>`;
+  [0, 90, 180, 270, 360].forEach((z, i) => { h += `<text x="${X(z)}" y="262" text-anchor="middle">${z}° ${'NESWN'[i]}</text>`; });
+  h += `<text x="54" y="${Y(top / 1.2) + 4}" text-anchor="end">+${(top / 1.2).toFixed(2)}°</text><text x="54" y="${Y(-top / 1.2) + 4}" text-anchor="end">−${(top / 1.2).toFixed(2)}°</text>`;
+  let de = '', da = '';
+  for (let z = 0; z <= 360; z += 3) { de += (z ? 'L' : 'M') + X(z) + ' ' + Y(a * Math.cos(z * RAD)); da += (z ? 'L' : 'M') + X(z) + ' ' + Y(a * ta * Math.sin(z * RAD)); }
+  h += `<path d="${de}" fill="none" stroke="#58C4DD" stroke-width="2.5"/><path d="${da}" fill="none" stroke="#FF862F" stroke-width="2.5"/>`;
+  $('#f5').innerHTML = h;
+  $('#t5').textContent = _`Looking north or south, the elevation is off by up to ${a.toFixed(2)}°. Looking east or west at ${E}° elevation, the bearing is off by up to ${(a * ta).toFixed(2)}°, and at the horizon by nothing.`;
+}
+
+// ---------- 7: bearing bias turns the picture ----------
+let where7 = 'ip';
+function s7() {
+  const b = val('s7a'), r = 20e3;
+  $('#o7a').textContent = deg(b);
+  // the flight runs west to east; the radar is at (0, 0)
+  const L = where7 === 'ip' ? [-(r + 2e3), 0] : where7 === 'lp' ? [3e3, 0] : [-r / 2, 10e3], I = [L[0] + r, L[1]];
+  const turn = (p, f) => { const d = Math.hypot(...p), z = Math.atan2(p[0], p[1]) + f; return [d * Math.sin(z), d * Math.cos(z)]; };
+  const dL = Math.hypot(...L), dI = Math.hypot(...I), f = b * RAD;
+  $('#v7l').textContent = metres(dL * Math.abs(f)) + ' (' + (dL / 1e3).toFixed(0) + ' km)'; $('#v7i').textContent = metres(dI * Math.abs(f)) + ' (' + (dI / 1e3).toFixed(0) + ' km)';
+  const L2 = turn(L, f * EX), I2 = turn(I, f * EX), xs = [0, L[0], I[0], L2[0], I2[0]], ys = [0, L[1], I[1], L2[1], I2[1]];
+  const x0 = Math.min(...xs) - 2500, x1 = Math.max(...xs) + 2500, y0 = Math.min(...ys) - 2500, y1 = Math.max(...ys) + 2500;
+  const k = Math.min(560 / (x1 - x0), 300 / (y1 - y0)), ox = (600 - (x1 - x0) * k) / 2, oy = (340 - (y1 - y0) * k) / 2;
+  const X = x => ox + (x - x0) * k, Y = y => 340 - oy - (y - y0) * k;
+  let h = arrowDefs;
+  for (let q = 5e3; q <= 40e3; q += 5e3) h += `<circle cx="${X(0)}" cy="${Y(0)}" r="${q * k}" fill="none" stroke="#ffffff1c"/>`;
+  h += `<line x1="${X(L[0])}" y1="${Y(L[1])}" x2="${X(I[0])}" y2="${Y(I[1])}" stroke="#fff" stroke-width="2.5"/>`;
+  h += `<line x1="${X(L2[0])}" y1="${Y(L2[1])}" x2="${X(I2[0])}" y2="${Y(I2[1])}" stroke="#FF862F" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+  for (const [p, q] of [[L, L2], [I, I2]]) if (Math.hypot(X(q[0]) - X(p[0]), Y(q[1]) - Y(p[1])) > 4) h += `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="#F4E409" stroke-width="2" marker-end="url(#ah)"/>`;
+  h += tri(X(L[0]), Y(L[1]), '#fff') + tri(X(L2[0]), Y(L2[1]), '#FF862F') + ring(X(I[0]), Y(I[1]), '#fff') + ring(X(I2[0]), Y(I2[1]), '#FF862F');
+  h += `<circle cx="${X(0)}" cy="${Y(0)}" r="6" fill="#58C4DD"/><text x="${X(0)}" y="${Y(0) + 22}" text-anchor="middle" style="fill:#58C4DD">${_`radar`}</text>`;
+  $('#f7').innerHTML = h;
+}
+
+// ---------- 8: elevation bias lifts the flight ----------
+function s8() {
+  const e = val('s8e') * RAD, g = val('s8g') * RAD, r = 20e3, s0 = 22e3;
+  $('#o8e').textContent = deg(val('s8e')); $('#o8g').textContent = val('s8g') + '°';
+  const v0 = Math.sqrt(G * r / Math.sin(2 * g)), vh = v0 * Math.cos(g), vz = v0 * Math.sin(g), T = 2 * vz / G;
+  const pos = t => [s0 - vh * t, vz * t - G * t * t / 2];               // distance from the radar, height
+  const tilt = (p, f) => [p[0] * Math.cos(f) - p[1] * Math.sin(f), p[0] * Math.sin(f) + p[1] * Math.cos(f)];
+  const back = f => { let lo = -T, hi = T / 2; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; tilt(pos(m), f)[1] > 0 ? hi = m : lo = m; } return (lo + hi) / 2; };   // where the tilted flight reaches the ground, going back
+  const shift = tilt(pos(back(e)), e)[0] - s0;
+  const ahead = f => { let lo = T / 2, hi = 2 * T; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; tilt(pos(m), f)[1] > 0 ? lo = m : hi = m; } return (lo + hi) / 2; };   // where it reaches the ground, going forward
+  const shiftI = tilt(pos(ahead(e)), e)[0] - (s0 - r);
+  $('#v8i').textContent = metres(Math.abs(shiftI)) + ' ' + (shiftI > 0 ? _`farther away` : _`closer`);
+  closeup('#f8l', s0, back(e), 0, pos, tilt, e, T, true);
+  closeup('#f8i', s0 - r, ahead(e), T, pos, tilt, e, T, false);
+  $('#v8h').textContent = metres(Math.abs(s0 * e)); $('#v8l').textContent = metres(Math.abs(shift)) + ' ' + (shift > 0 ? _`farther away` : _`closer`);
+  const f = e * EX, tb = back(f), apex = vz * vz / (2 * G);
+  const k = Math.min(540 / (s0 + 6e3), 220 / (apex * 1.25)), X = x => 30 + x * k, Y = z => 260 - z * k;
+  let h = `<line x1="0" x2="600" y1="260" y2="260" stroke="#ffffff60"/>`, dt = '', db = '', dx = '';
+  for (let i = 0; i <= 80; i++) { const t = T * i / 80, p = pos(t), q = tilt(p, f); dt += (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]); db += (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1]); }
+  for (let i = 0; i <= 20; i++) { const q = tilt(pos(tb * i / 20), f); dx += (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1]); }
+  h += `<path d="${dt}" fill="none" stroke="#fff" stroke-width="2.5"/><path d="${db}" fill="none" stroke="#FF862F" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+  if (tb < 0) h += `<path d="${dx}" fill="none" stroke="#FF862F" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>`;
+  const lp2 = tilt(pos(tb), f)[0];
+  h += tri(X(s0), 260, '#fff') + tri(X(lp2), 260, '#FF862F') + ring(X(s0 - r), 260, '#fff');
+  h += `<circle cx="${X(0)}" cy="260" r="6" fill="#58C4DD"/><text x="${X(0)}" y="284" text-anchor="middle" style="fill:#58C4DD">${_`radar`}</text>`;
+  $('#f8').innerHTML = h;
+}
+
+// a true-scale close-up around one end of the flight: x0 the real ground point, tb when the reported flight reaches the ground
+function closeup(id, x0, tb, tEnd, pos, tilt, e, T, launch) {
+  const xb = tilt(pos(tb), e)[0], half = Math.max(40, Math.abs(xb - x0) * 0.9);
+  const k = 130 / half, X = x => 150 - (x - x0) * k, Y = z => 170 - z * k;   // far from the radar is to the left, as in the big picture
+  let h = arrowDefs + `<line x1="0" x2="300" y1="170" y2="170" stroke="#ffffff60"/>`;
+  const line = (t0, t1, f, attr) => { let d = ''; for (let i = 0; i <= 200; i++) { const t = t0 + (t1 - t0) * i / 200, p = tilt(pos(t), f); if (p[1] < -1e-6) continue; d += (d ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); } return `<path d="${d}" fill="none" ${attr}/>`; };
+  const span = 2.5 * half / Math.hypot(...pos(T * 0.01).map((v, i) => v - pos(0)[i])) * T * 0.01;   // enough time to leave the window
+  const [a, b] = launch ? [0, span] : [T - span, T];
+  h += `<clipPath id="c${id.slice(1)}"><rect width="300" height="200"/></clipPath><g clip-path="url(#c${id.slice(1)})">`;
+  h += line(a, b, 0, 'stroke="#fff" stroke-width="2.5"');
+  h += line(a, b, e, 'stroke="#FF862F" stroke-width="2.5" stroke-dasharray="8 6"');
+  h += line(Math.min(tb, tEnd), Math.max(tb, tEnd), e, 'stroke="#FF862F" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"');
+  h += '</g>';
+  const mk = launch ? tri : ring;
+  if (Math.abs(X(xb) - X(x0)) > 10) h += `<line x1="${X(x0)}" y1="185" x2="${X(xb)}" y2="185" stroke="#F4E409" stroke-width="2" marker-end="url(#ah)"/>`;
+  h += mk(X(x0), 170, '#fff') + mk(X(xb), 170, '#FF862F');
+  h += `<text x="150" y="22" text-anchor="middle" style="fill:#F4E409">${metres(Math.abs(xb - x0))}</text>`;
+  const bar = [10, 20, 50, 100, 200, 500].find(v => v >= half / 4) || 1000;   // a scale bar of a round length
+  h += `<line x1="10" x2="${10 + bar * k}" y1="195" y2="195" stroke="#fff"/><text x="${14 + bar * k}" y="198">${bar} m</text>`;
+  $(id).innerHTML = h;
+}
+
+// ---------- 9: sure of itself, and wrong ----------
+function s9() {
+  const b = val('s9a') * RAD, sg = val('s9s') * RAD, D = 22e3, amp = 3;   // amp: tracing back to the ground makes the random part about 3 times bigger
+  $('#o9a').textContent = deg(val('s9a')); $('#o9s').textContent = (sg / RAD).toFixed(2) + '°';
+  const ts = [], zone = [], real = [];
+  for (let t = 1; t <= 30; t += 0.25) { const n = 2 * t, rnd = amp * D * sg / Math.sqrt(n); ts.push(t); zone.push(2 * rnd); real.push(Math.hypot(D * b, rnd)); }
+  const top = Math.max(real[0], zone[0]) * 1.05, X = t => 60 + (t - 1) / 29 * 520, Y = v => 280 - Math.min(v, top) / top * 250;
+  let h = `<path d="M60 30V280H580" fill="none" stroke="#fff" stroke-width="1.5"/>`;
+  for (const t of [1, 10, 20, 30]) h += `<text x="${X(t)}" y="298" text-anchor="middle">${t} s</text>`;
+  for (const f of [0, 0.5, 1]) h += `<text x="54" y="${Y(top * f) + 4}" text-anchor="end">${metres(top * f)}</text>`;
+  const cross = ts.findIndex((t, i) => zone[i] < real[i] && D * b > 0);
+  if (cross >= 0) h += `<rect x="${X(ts[cross])}" y="30" width="${580 - X(ts[cross])}" height="250" fill="#FC625518"/><text x="${X(ts[cross]) + 6}" y="48" style="fill:#FC6255">${_`from here: sure of itself, and wrong`}</text>`;
+  h += `<line x1="60" x2="580" y1="${Y(D * b)}" y2="${Y(D * b)}" stroke="#FF862F" stroke-dasharray="6 5" stroke-width="2"/>`;
+  const path = ys => ys.map((v, i) => (i ? 'L' : 'M') + X(ts[i]).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+  h += `<path d="${path(zone)}" fill="none" stroke="#58C4DD" stroke-width="2.5"/><path d="${path(real)}" fill="none" stroke="#FC6255" stroke-width="2.5"/>`;
+  h += `<text x="580" y="316" text-anchor="end" style="fill:#a9b8bf">${_`seconds of tracking`}</text>`;
+  $('#f9').innerHTML = h;
+}
+
+for (const [ids, fn] of [[['s2R', 's2E', 's2a', 's2e'], s2], [['s3a', 's3e', 's3s', 's3n'], s3], [['s5t', 's5E'], s5], [['s7a'], s7], [['s8e', 's8g'], s8], [['s9a', 's9s'], s9]]) {
+  ids.forEach(id => $('#' + id).addEventListener('input', fn)); fn();
+}
+$('#g8').addEventListener('click', e => {   // the whole flight or the two close-ups, one at a time so the slide needs no scrolling
+  const b = e.target.closest('button'); if (!b) return;
+  $('#g8').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  const close = b.dataset.v === 'close'; $('#w8').hidden = close; $('#c8').hidden = $('#n8').hidden = !close;
+});
+$('#g7').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; where7 = b.dataset.v; $('#g7').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); s7(); });
+
+// ---------- quiz ----------
+const qs = [...document.querySelectorAll('.q')];
+function score() { const done = qs.filter(q => q.dataset.done), ok = done.filter(q => q.dataset.done === '1').length; $('#score').textContent = done.length ? _`${ok} of ${done.length} right.` : ''; }
+qs.forEach(q => q.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || q.dataset.done) return;
+  q.dataset.done = b.dataset.k === q.dataset.a ? '1' : '0';
+  q.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.k === q.dataset.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+  q.querySelector('.why').hidden = false; score();
+}));
+
+// ---------- moving between slides ----------
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle('on', j === cur));
+  $('#where').textContent = `${cur + 1} / ${slides.length} · ${_(slides[cur].dataset.name)}`;
+  $('#prev').disabled = cur === 0; $('#next').disabled = cur === slides.length - 1;
+  $('#prog').style.width = (cur + 1) / slides.length * 100 + '%';
+  $('#deck').scrollTop = 0;
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+$('#prev').onclick = () => show(cur - 1); $('#next').onclick = () => show(cur + 1);
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(+b.dataset.go));
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input')) return;
+  const fwd = document.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', bwd = document.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';   // Hebrew reads right to left
+  if (e.key === fwd || e.key === 'PageDown') show(cur + 1);
+  if (e.key === bwd || e.key === 'PageUp') show(cur - 1);
+});
+let x0 = null;   // swipe on phones
+$('#deck').addEventListener('touchstart', e => { x0 = e.target.closest('input, svg') ? null : e.touches[0].clientX; }, { passive: true });
+$('#deck').addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) show(cur + (dx < 0 ? 1 : -1) * (document.dir === 'rtl' ? -1 : 1)); x0 = null; });
+const fromHash = () => show((parseInt(location.hash.slice(1)) || 1) - 1);
+addEventListener('hashchange', fromHash); fromHash();
+function keep() {}   // he.js calls this before it switches the language; the slide number stays in the address
+</script>
+</body>
+</html>

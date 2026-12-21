@@ -66,6 +66,8 @@
   #plots { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; }
   figure { margin: 0; flex: 1 1 400px; max-width: 820px; }
   figure.wide { flex-basis: 100%; max-width: none; }
+  figure.half { flex-basis: 320px; }                     /* the bias pictures: side by side, bigger letters */
+  .half svg text { font-size: 15px; } .half svg .lab { font-size: 17px; }
   figcaption { font: 400 18px KaTeX_Main, serif; }
   figcaption small { display: block; font: 12px "Fira Code", monospace; color: var(--grey); min-height: 2.9em; line-height: 1.45; margin-top: 2px; }
   svg { width: 100%; display: block; }
@@ -89,6 +91,7 @@
 <header>
   <h1>Radar playground</h1>
   <a class="pill" href="tree.html">← trade-off tree</a>
+  <a class="pill" href="operator.html">operator skills</a>
   <nav id="tabs" class="row"></nav>
 </header>
 
@@ -103,8 +106,10 @@
       <b>&nbsp; Start from:</b>
       <button class="pill" data-preset="air">air-traffic radar</button>
       <button class="pill" data-preset="car">car radar (Bruner's numbers)</button></div>
+    <div class="row" id="findctl"><button class="pill" id="newBias">new hidden bias</button>
+      <button class="pill" id="showBias">show the answer</button></div>
     <ol id="try"></ol>
-    <div class="row">
+    <div class="row" id="baserow">
       <button class="pill" id="setBase">make this the baseline</button>
       <button class="pill" id="restart">start this topic over</button>
       <span class="note">&nbsp;A card turns green when its result gets better than the baseline, red when it gets worse.</span>
@@ -120,6 +125,8 @@
     <figure><figcaption>Echo along range (after the matched filter) <small id="st-range"></small></figcaption><svg id="p-range" viewBox="0 0 600 260"></svg></figure>
     <figure><figcaption>Antenna beam <small id="st-ant"></small></figcaption><svg id="p-ant" viewBox="0 0 600 260"></svg></figure>
     <figure class="wide"><figcaption>Speed spectrum (FFT over the pulses) <small id="st-dop"></small></figcaption><svg id="p-dop" viewBox="0 0 1200 230"></svg></figure>
+    <figure class="half"><figcaption>Known launch sites, seen from above <small id="st-map"></small></figcaption><svg id="p-map" viewBox="0 0 600 400"></svg></figure>
+    <figure class="half"><figcaption>Close-up of one site <small id="st-zoom"></small></figcaption><svg id="p-zoom" viewBox="0 0 600 400"></svg></figure>
   </div>
   <p class="note">Written from textbook formulas, following the ideas in Marshall Bruner's videos ("Distance or speed?" follows 3Blue1Brown's video on the uncertainty principle). The numbers are rough: the antenna is a square array of N × N elements, there are no losses besides air and rain, and the detection chance uses North's approximation for a steady target.</p>
 </main>
@@ -147,7 +154,9 @@ const PRESETS = {
 
 // ---------- knobs: k = key in the state, node = bubble in the tree ----------
 const GROUPS = { ant: ['Antenna & transmitter', 'var(--blue)'], wave: ['Waveform', 'var(--blue)'],
-                 proc: ['Processing', 'var(--orange)'], tgt: ['The targets', 'var(--red)'] };
+                 proc: ['Processing', 'var(--orange)'], tgt: ['The targets', 'var(--red)'],
+                 bias: ['The bias (the same error every time)', 'var(--orange)'], corr: ['Your correction', 'var(--green)'],
+                 rand: ['Random error', 'var(--blue)'] };
 const KNOBS = [
   { k: 'f', g: 'ant', node: 'freq', name: 'Frequency', sym: 'f_c', min: 1e9, max: 100e9, scale: 'log', unit: 'Hz' },
   { k: 'Pt', g: 'ant', node: 'pt', name: 'Transmit power', sym: 'P_t', min: 1e-3, max: 1e6, scale: 'log', unit: 'W' },
@@ -172,6 +181,15 @@ const KNOBS = [
   { k: 'dth', g: 'tgt', node: 'dang', name: 'Target 2 is to the side by', sym: '\\Delta\\theta', min: 0, max: 30, scale: 'lin', step: 0.1, unit: '°' },
   { k: 's2', g: 'tgt', node: 'rcs', name: 'Target 2 size', sym: '\\sigma_2', min: 1e-3, max: 1e3, scale: 'log', unit: 'm²' },
   { k: 'v2', g: 'tgt', node: 'dv', name: 'Target 2 speed', sym: 'v_2', min: -300, max: 300, scale: 'lin', step: 0.5, unit: 'm/s' },
+  // the bias tabs (no bubble in the tree, so no node)
+  { k: 'bR', g: 'bias', name: 'Range bias', sym: '\\Delta R', min: -300, max: 300, scale: 'lin', step: 5, unit: 'm' },
+  { k: 'bA', g: 'bias', name: 'Bearing bias', sym: '\\Delta\\phi', min: -0.5, max: 0.5, scale: 'lin', step: 0.01, unit: '°' },
+  { k: 'bE', g: 'bias', name: 'Elevation bias', sym: '\\Delta\\theta', min: -0.3, max: 0.3, scale: 'lin', step: 0.01, unit: '°' },
+  { k: 'cR', g: 'corr', name: 'Range correction', sym: 'c_R', min: -300, max: 300, scale: 'lin', step: 5, unit: 'm' },
+  { k: 'cA', g: 'corr', name: 'Bearing correction', sym: 'c_\\phi', min: -0.5, max: 0.5, scale: 'lin', step: 0.01, unit: '°' },
+  { k: 'cE', g: 'corr', name: 'Elevation correction', sym: 'c_\\theta', min: -0.3, max: 0.3, scale: 'lin', step: 0.01, unit: '°' },
+  { k: 'sA', g: 'rand', name: 'Random error', sym: '\\sigma', min: 0, max: 0.2, scale: 'lin', step: 0.005, unit: '°' },
+  { k: 'n', g: 'rand', name: 'Launches per site', sym: 'n', min: 1, max: 10, scale: 'lin', step: 1, unit: '' },
 ];
 
 // slider position (0..1000) <-> value
@@ -492,6 +510,110 @@ function drawDoppler(s, o) {
     wrap.map(t => `<span class="warn">${t}</span>`).join(' ');
 }
 
+// ---------- bias: known launch sites, and where the radar says the launches started ----------
+// Each launch flies toward the radar. The radar measures part of the flight (range, bearing, elevation),
+// fits a ballistic curve (a straight line in x and y, a parabola in height, gravity known) and traces it back
+// down to the ground. A bias is added to every measurement; your correction is taken off again.
+const SITES = [['A', -30, 15e3], ['B', 20, 25e3], ['C', -55, 35e3], ['D', 5, 48e3], ['E', 55, 60e3]];   // name, bearing, distance: a 110° fan out to 60 km
+const G0 = 9.81, FLY = 12e3, GAM = PI / 4, RAD = PI / 180;
+function lineFit(ts, vs) {   // least squares v = a + b t
+  const n = ts.length, tm = ts.reduce((x, y) => x + y) / n, vm = vs.reduce((x, y) => x + y) / n;
+  let num = 0, den = 0;
+  ts.forEach((t, i) => { num += (t - tm) * (vs[i] - vm); den += (t - tm) ** 2; });
+  const b = num / den;
+  return [vm - b * tm, b];
+}
+function biasRun(s, noBias) {
+  const dR = noBias ? 0 : s.bR - s.cR, dA = noBias ? 0 : (s.bA - s.cA) * RAD, dE = noBias ? 0 : (s.bE - s.cE) * RAD;
+  const sA = s.sA * RAD, sR = s.sA * 300;               // the range wobbles too: 15 m for 0.05°
+  const v0 = Math.sqrt(G0 * FLY / Math.sin(2 * GAM)), vh = v0 * Math.cos(GAM), vz = v0 * Math.sin(GAM), T = 2 * vz / G0;
+  const ts = Array.from({ length: 30 }, (x, i) => T * (0.15 + 0.4 * i / 29));   // the radar watches 15%..55% of the flight
+  return SITES.map(([name, az, d], j) => {
+    const ux = Math.sin(az * RAD), uy = Math.cos(az * RAD), L = [d * ux, d * uy];
+    const est = [];
+    for (let k = 0; k < s.n; k++) {
+      const r = rng(9973 * (j + 1) + 31 * k + 7 * (s.seed || 0)), nrm = () => gauss(r)[0] * Math.SQRT2;
+      const X = [], Y = [], Z = [];
+      for (const t of ts) {
+        const x = L[0] - ux * vh * t, y = L[1] - uy * vh * t, z = vz * t - G0 * t * t / 2;
+        const R = Math.hypot(x, y, z) + dR + sR * nrm(), A = Math.atan2(x, y) + dA + sA * nrm(), E = Math.atan2(z, Math.hypot(x, y)) + dE + sA * nrm();
+        X.push(R * Math.cos(E) * Math.sin(A)); Y.push(R * Math.cos(E) * Math.cos(A)); Z.push(R * Math.sin(E) + G0 * t * t / 2);
+      }
+      const [ax, bx] = lineFit(ts, X), [ay, by] = lineFit(ts, Y), [az0, bz] = lineFit(ts, Z);
+      const t0 = (bz - Math.sqrt(Math.max(0, bz * bz + 2 * G0 * az0))) / G0;   // back down to the ground
+      est.push([ax + bx * t0 - L[0], ay + by * t0 - L[1]]);
+    }
+    const avg = [0, 1].map(i => est.reduce((x, e) => x + e[i], 0) / est.length);
+    return { name, az, d, L, u: [ux, uy], est, avg, miss: Math.hypot(...avg),
+             along: avg[0] * ux + avg[1] * uy, side: avg[0] * uy - avg[1] * ux };   // + = away from the radar, + = clockwise
+  });
+}
+const meanMiss = run => run.reduce((x, q) => x + q.miss, 0) / run.length;
+const deg = v => (v > 0 ? '+' : '') + v.toFixed(2) + '°', met = v => (v > 0 ? '+' : '') + Math.round(v) + ' m';
+
+function drawMap(s, o) {
+  const run = o.bias ||= biasRun(s), floor = meanMiss(biasRun(s, true)), W = 600, H = 400, pad = 60;
+  const px = [0], py = [0];
+  for (const q of run) px.push(q.L[0], q.L[0] - q.u[0] * FLY), py.push(q.L[1], q.L[1] - q.u[1] * FLY);
+  const cx = (Math.min(...px) + Math.max(...px)) / 2, cy = (Math.min(...py) + Math.max(...py)) / 2;
+  const m = Math.min((W - 2 * pad) / (Math.max(...px) - Math.min(...px)), (H - 2 * pad) / (Math.max(...py) - Math.min(...py)));
+  const X = x => W / 2 + (x - cx) * m, Y = y => H / 2 - (y - cy) * m;
+  // misses are metres on a map of kilometres: always draw them 25 times longer.
+  // A fixed zoom, so that no bias really looks like no bias (a zoom that adapts blows tiny random wobbles up into "misses").
+  const k = 25;
+  let h = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F4E409"/></marker></defs>`;
+  for (let r = 10e3; r <= 90e3; r += 10e3)
+    h += `<circle cx="${X(0)}" cy="${Y(0)}" r="${r * m}" fill="none" stroke="#ffffff26"/><text x="${X(0) + 3}" y="${Y(r) - 3}" style="fill:#ffffff70">${r / 1e3} km</text>`;
+  h += `<line x1="${X(0)}" x2="${X(0)}" y1="${Y(0)}" y2="${Y(0) - 34}" stroke="#ffffff90"/><text x="${X(0)}" y="${Y(0) - 38}" text-anchor="middle">N</text>`;
+  for (const q of run) {
+    const sx = X(q.L[0]), sy = Y(q.L[1]);
+    h += `<line x1="${sx}" y1="${sy}" x2="${X(q.L[0] - q.u[0] * FLY)}" y2="${Y(q.L[1] - q.u[1] * FLY)}" stroke="#ffffff40" stroke-dasharray="4 5"/>`;
+    for (const e of q.est) h += `<circle cx="${sx + e[0] * k * m}" cy="${sy - e[1] * k * m}" r="2.6" fill="#FC6255" opacity=".8"/>`;
+    if (q.miss * k * m > 4) h += `<line x1="${sx}" y1="${sy}" x2="${sx + q.avg[0] * k * m}" y2="${sy - q.avg[1] * k * m}" stroke="#F4E409" stroke-width="2.2" marker-end="url(#ah)"/>`;
+    if (q.name === (s.zs || 'E')) h += `<circle cx="${sx}" cy="${sy}" r="15" fill="none" stroke="#F4E409" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+    h += `<g data-site="${q.name}" style="cursor:pointer"><circle cx="${sx}" cy="${sy}" r="16" fill="transparent"/><path d="M${sx} ${sy - 7}L${sx + 6} ${sy + 4}L${sx - 6} ${sy + 4}Z" fill="#fff"/><text class="lab" x="${sx - 10}" y="${sy + 4}" text-anchor="end">${q.name}</text></g>`;
+  }
+  h += `<circle cx="${X(0)}" cy="${Y(0)}" r="6" fill="#58C4DD"/><text x="${X(0)}" y="${Y(0) + 20}" text-anchor="middle" style="fill:#58C4DD">${_`radar`}</text>`;
+  $('#p-map').innerHTML = h;
+  const now = meanMiss(run);
+  let msg = _`Triangles: the known launch sites. Yellow arrows: where the radar says the launches started, on average. Red dots: single launches. Misses are drawn ${k}× longer, or they would be too small to see.` + ' ' +
+    _`Average miss: ${Math.round(now)} m. Random error alone would leave about ${Math.round(floor)} m.`;
+  if (topic.id === 'find') {
+    if (now < floor * 1.3 + 5) msg += ` <span style="color:var(--green)">${_`Found it! What is left is only the random error.`}</span>`;
+    if (s.shown) msg += ` <span style="color:var(--yellow)">${_`The hidden bias: range ${met(s.bR)}, bearing ${deg(s.bA)}, elevation ${deg(s.bE)}.`}</span>`;
+  }
+  $('#st-map').innerHTML = msg;
+}
+// the chosen site at true scale: 1 square = 100 m, always the same size, so a small miss looks small
+function drawZoom(s, o) {
+  const run = o.bias ||= biasRun(s), q = run.find(r => r.name === (s.zs || 'E')), W = 600, H = 400, m = 0.42;   // pixels per metre
+  const X = x => W / 2 + x * m, Y = y => H / 2 - y * m, [ux, uy] = q.u;
+  let h = `<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F4E409"/></marker></defs>`;
+  for (let g = -700; g <= 700; g += 100) h += `<line x1="${X(g)}" x2="${X(g)}" y1="0" y2="${H}" stroke="#ffffff${g ? '18' : '30'}"/><line x1="0" x2="${W}" y1="${Y(g)}" y2="${Y(g)}" stroke="#ffffff${g ? '18' : '30'}"/>`;
+  // the direction of the radar, and of "sideways"
+  h += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(-ux * 900)}" y2="${Y(-uy * 900)}" stroke="#58C4DD" stroke-dasharray="6 6" opacity=".6"/>`;
+  h += `<text x="${X(-ux * 380) + 8}" y="${Y(-uy * 380)}" style="fill:#58C4DD">${_`to the radar`}</text>`;
+  for (const e of q.est) h += `<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="3.5" fill="#FC6255" opacity=".8"/>`;
+  if (q.miss * m > 4) {
+    // the miss in two parts: along the radar's line (blue), then sideways (orange)
+    const a = [q.along * ux, q.along * uy];
+    h += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(a[0])}" y2="${Y(a[1])}" stroke="#58C4DD" stroke-width="2.5"/>`;
+    h += `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(q.avg[0])}" y2="${Y(q.avg[1])}" stroke="#FF862F" stroke-width="2.5"/>`;
+    h += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(q.avg[0])}" y2="${Y(q.avg[1])}" stroke="#F4E409" stroke-width="2.5" marker-end="url(#ah2)"/>`;
+  }
+  h += `<path d="M${X(0)} ${Y(0) - 9}L${X(0) + 8} ${Y(0) + 5}L${X(0) - 8} ${Y(0) + 5}Z" fill="#fff"/><text class="lab" x="${X(0) - 12}" y="${Y(0) + 5}" text-anchor="end">${q.name}</text>`;
+  h += `<line x1="16" x2="${16 + 100 * m}" y1="${H - 14}" y2="${H - 14}" stroke="#fff" stroke-width="2"/><text x="${16 + 100 * m + 6}" y="${H - 10}">100 m</text>`;
+  $('#p-zoom').innerHTML = h;
+  const far = _`${q.name}, ${si(q.d, 'm')} from the radar.`, r = v => Math.round(Math.abs(v));
+  $('#st-zoom').innerHTML = far + ' ' + _`Average miss ${r(q.miss)} m:` + ` <span style="color:#58C4DD">${q.along >= 0 ? _`${r(q.along)} m away from the radar` : _`${r(q.along)} m toward the radar`}</span>, ` +
+    `<span style="color:#FF862F">${q.side >= 0 ? _`${r(q.side)} m sideways, clockwise` : _`${r(q.side)} m sideways, counterclockwise`}</span>. ` + _`Click a site on the map to look at it here. True scale: one square is 100 m.`;
+}
+function newSecret(s) {
+  const pick = (lo, hi, step) => (Math.random() < 0.5 ? -1 : 1) * Math.round((lo + Math.random() * (hi - lo)) / step) * step;
+  Object.assign(s, { bR: pick(60, 250, 5), bA: +pick(0.08, 0.4, 0.01).toFixed(2), bE: +pick(0.04, 0.2, 0.01).toFixed(2),
+                     cR: 0, cA: 0, cE: 0, seed: Math.floor(Math.random() * 1e6), shown: false });
+}
+
 // ---------- results ----------
 const OUT = [
   ['maxr', o => o.Rmax, v => si(v, 'm')],
@@ -584,6 +706,21 @@ const TOPICS = [
     tries: ['Raise the bandwidth until the two echoes separate.',
             'Keep raising it: the maximum distance shrinks, and past it the car shows up at the wrong distance.',
             'Raise the ADC sample rate, or make the chirp longer, to win the distance back.'] },
+  { id: 'bias', tab: 'Radar bias', q: 'What does a bias do to the launch points the radar reports?',
+    start: 'air', set: { bR: 0, bA: 0.15, bE: 0, cR: 0, cA: 0, cE: 0, sA: 0.03, n: 3, seed: 1 },
+    knobs: ['bR', 'bA', 'bE', 'sA', 'n'], cards: [], mids: [], plots: ['map', 'zoom'], tree: [],
+    tries: ['A bias is an error that is the same every time, unlike random error. Here the bearing is off by 0.15°: every arrow points sideways, and the far sites miss the most. The whole picture turns around the radar.',
+            'Set the bearing bias back to 0 and move the range bias: now every arrow points toward or away from the radar, about the same length near and far.',
+            'Try the elevation bias: the radar sees the flight a little too high, so tracing it back down to the ground ends too far out. These misses grow with distance.',
+            'Raise the random error: each launch now lands somewhere else (red dots). Add launches per site: the average settles down, but on the biased spot, not on the true site. Averaging removes random error, never a bias.',
+            'Ready? The <a href="#find">Find the bias</a> tab hides a bias for you to find.'] },
+  { id: 'find', tab: 'Find the bias', q: 'A bias is hidden in this radar. Use the known launch sites to find it, then correct it.',
+    start: 'air', set: { bR: 0, bA: 0, bE: 0, cR: 0, cA: 0, cE: 0, sA: 0.03, n: 3 }, init: newSecret,
+    knobs: ['cR', 'cA', 'cE', 'n'], cards: [], mids: [], plots: ['map', 'zoom'], tree: [],
+    tries: ['Your correction is taken off every measurement. When it equals the hidden bias, the arrows shrink to almost nothing.',
+            'Start with the sideways part (orange in the close-up). If it grows from the near site A to the far site E, the bearing is off: move the bearing correction until it is gone everywhere.',
+            'Now the part toward or away from the radar (blue). About the same at A and at E means range; growing with distance means elevation. Remove it with those two corrections.',
+            'When the average miss is down to what random error alone leaves, you found it. Press "show the answer" to check.'] },
   { id: 'all', tab: 'Everything', q: 'Everything at once', start: 'air', set: {},
     knobs: KNOBS.map(K => K.k), cards: OUT.map(r => r[0]), mids: Object.keys(MIDS), plots: ['line', 'range', 'ant', 'dop'],
     tree: [], tries: ['All the knobs together. Pick a radar type and a starting point, then explore freely.'] },
@@ -604,7 +741,7 @@ function render() {
       : better ? _`${v > b ? '▲' : '▼'} better than baseline` : _`${v > b ? '▲' : '▼'} worse than baseline`;
   }
   $('#mids').innerHTML = topic.mids.map(k => `<span>${MIDS[k](o)}</span>`).join('');
-  for (const [p, draw] of [['dist', drawDist], ['spd', drawSpd], ['line', drawLine], ['range', drawRange], ['ant', drawAntenna], ['dop', drawDoppler]]) {
+  for (const [p, draw] of [['dist', drawDist], ['spd', drawSpd], ['line', drawLine], ['range', drawRange], ['ant', drawAntenna], ['dop', drawDoppler], ['map', drawMap], ['zoom', drawZoom]]) {
     const on = topic.plots.includes(p);
     $('#p-' + p).closest('figure').style.display = on ? '' : 'none';
     if (on) draw(S, o);
@@ -636,7 +773,8 @@ function buildKnobs() {
     html += `<div style="--c:${col}"><h2>${_(title)}</h2>`;
     for (const K of ks) {
       const name = _(S.two ? K.name : K.name.replace('Target 1 ', 'Target '));
-      html += `<div class="knob" id="k-${K.k}"><div class="kl"><a href="tree.html#${K.node}" target="_blank" title="${_`Open in the trade-off tree`}">${tex(K.sym)} ${name}</a><output></output></div>` +
+      const label = K.node ? `<a href="tree.html#${K.node}" target="_blank" title="${_`Open in the trade-off tree`}">${tex(K.sym)} ${name}</a>` : `<span>${tex(K.sym)} ${name}</span>`;
+      html += `<div class="knob" id="k-${K.k}"><div class="kl">${label}<output></output></div>` +
         (K.options ? `<select>${K.options.map(v => `<option value="${v}">${_(v)}</option>`).join('')}</select>` : `<input type="range" min="0" max="1000">`) + `</div>`;
     }
     if (g === 'wave') html += `<p class="note" id="wave-note"></p>`;
@@ -661,10 +799,13 @@ function openTopic(id, preset) {
   topic = TOPICS.find(t => t.id === id) || TOPICS[0];
   preset = preset || topic.start;
   S = { two: true, ...PRESETS[preset], ...topic.set };
+  topic.init?.(S);
   D0 = S.N * S.d * c / S.f;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.topic === topic.id));
   document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === preset));
   $('#allctl').style.display = topic.id === 'all' ? '' : 'none';
+  $('#findctl').style.display = topic.id === 'find' ? '' : 'none';
+  $('#baserow').style.display = topic.cards.length ? '' : 'none';
   $('#q').textContent = _(topic.q);
   $('#try').innerHTML = topic.tries.map(t => `<li>${_(t)}</li>`).join('');
   $('#treelinks').innerHTML = topic.tree.length ? _`In the tree:` + ' ' + topic.tree.map(n =>
@@ -680,6 +821,9 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { locat
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => openTopic('all', b.dataset.preset));
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); render(); });
 $('#setBase').onclick = setBase;
+$('#newBias').onclick = () => { newSecret(S); buildKnobs(); render(); };
+$('#p-map').addEventListener('click', e => { const g = e.target.closest('[data-site]'); if (g) { S.zs = g.dataset.site; render(); } });
+$('#showBias').onclick = () => { S.shown = true; render(); };
 $('#restart').onclick = () => openTopic(topic.id);
 addEventListener('hashchange', () => openTopic(location.hash.slice(1)));
 // phones: the pictures stay above the sliders, so a slider change is visible

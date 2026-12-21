@@ -25,7 +25,7 @@ function skip(s, i) {              // from inside ${ to its }
     else if (s[i] === '}' && !--depth) return i;
   }
 }
-for (const f of ['tree.html', 'playground.html']) {
+for (const f of ['tree.html', 'playground.html', 'operator.html', 'bias-deck.html']) {
   const s = read(f);
   for (const m of s.matchAll(/(?<![\w$])_`/g)) add(template(s, m.index + 2)[0]);
   // the words on the page itself
